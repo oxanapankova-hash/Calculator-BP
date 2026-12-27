@@ -1,3 +1,4790 @@
+
+
+
+
+Oxana Pankova
+Pro
+
+Калькулятор точки безубыточности
+
+
+
+Код
+
+Предпросмотр
+
+Экспортировать
+
+
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор точки безубыточности (ОПиУ)</title>
+  <meta name="description" content="Интерактивный калькулятор точки безубыточности по методу начислений (ОПиУ): лестница по EBITDA, EBIT и чистой прибыли, расчёт в штуках и по выручке, целевой план, мини-ОПиУ, график и инсайты «Что если?».">
+​
+  <!-- Open Graph для красивого превью ссылки в мессенджерах и соцсетях -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Калькулятор точки безубыточности (ОПиУ)">
+  <meta property="og:description" content="Рассчитайте точку безубыточности по EBITDA, EBIT и чистой прибыли в штуках или по выручке. С графиком, мини-ОПиУ и анализом рычагов.">
+  <meta property="og:url" content="https://oxanapankova-hash.github.io/Calculator-BP/">
+  <meta property="og:image" content="https://oxanapankova-hash.github.io/Calculator-BP/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+​
+  <!-- Встроенный SVG-значок вкладки (без отдельного файла) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M14 48 L50 18' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M14 38 L50 28' stroke='%2393c5fd' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='33' r='5.5' fill='%23fbbf24' stroke='%23ffffff' stroke-width='2.5'/%3E%3C/svg%3E">
+​
+  <!-- Шрифт Inter с безопасным откатом на системный шрифт -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+​
+  <script>
+    // Применяем сохранённую тему до отрисовки страницы, чтобы избежать мигания экрана
+    try {
+      const savedTheme = localStorage.getItem('bep_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {
+      // Игнорируем ограничения доступа к localStorage
+    }
+  </script>
+​
+  <style>
+    /* ===== Цветовые переменные: светлая тема по умолчанию ===== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --bg-input: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --bg-summary-hover: #f8fafc;
+​
+      --border-card: rgba(226, 232, 240, 0.85);
+      --border-default: #e2e8f0;
+      --border-subtle: #f1f5f9;
+      --border-dashed: #e2e8f0;
+​
+      --text-main: #1e293b;
+      --text-strong: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-faint: #94a3b8;
+​
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-800: #1e40af;
+      --blue-900: #1e3a8a;
+      --blue-bg-badge: #dbeafe;
+      --blue-text-badge: #1e40af;
+      --blue-bg-soft: rgba(239, 246, 255, 0.7);
+      --blue-border-soft: #dbeafe;
+      --blue-border-input: #bfdbfe;
+      --blue-text-soft: rgba(29, 78, 216, 0.82);
+      --blue-track: #dbeafe;
+​
+      --amber-500: #f59e0b;
+      --amber-bg-soft: rgba(255, 251, 235, 0.75);
+      --amber-bg-row: rgba(255, 251, 235, 0.65);
+      --amber-border-soft: rgba(253, 230, 138, 0.75);
+      --amber-text: #78350f;
+      --amber-text-strong: #92400e;
+​
+      --violet-500: #8b5cf6;
+      --violet-600: #7c3aed;
+      --violet-bg-soft: rgba(245, 243, 255, 0.75);
+      --violet-bg-row: rgba(245, 243, 255, 0.65);
+      --violet-border-soft: rgba(221, 214, 254, 0.75);
+      --violet-text: #4c1d95;
+      --violet-text-strong: #5b21b6;
+​
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-800: #065f46;
+      --emerald-bg-soft: rgba(236, 253, 245, 0.75);
+      --emerald-bg-row: rgba(236, 253, 245, 0.85);
+      --emerald-border: #6ee7b7;
+      --emerald-border-row: #a7f3d0;
+      --emerald-ring: rgba(167, 243, 208, 0.6);
+​
+      --red-500: #ef4444;
+      --red-600: #dc2626;
+      --red-700: #b91c1c;
+      --red-800: #991b1b;
+      --red-bg-soft: #fef2f2;
+      --red-bg-row: rgba(254, 242, 242, 0.85);
+      --red-border: #fecaca;
+​
+      --net-card-bg: rgba(241, 245, 249, 0.9);
+      --net-card-top: #0f172a;
+      --net-dot: #0f172a;
+​
+      --track-bg: #e2e8f0;
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+    }
+​
+    /* ===== Цветовые переменные: тёмная тема ===== */
+    html.dark {
+      --bg-page: #020617;
+      --bg-card: #0f172a;
+      --bg-subtle: rgba(30, 41, 59, 0.6);
+      --bg-muted: rgba(30, 41, 59, 0.8);
+      --bg-input: #1e293b;
+      --bg-hover: #1e293b;
+      --bg-summary-hover: rgba(30, 41, 59, 0.6);
+​
+      --border-card: #1e293b;
+      --border-default: #334155;
+      --border-subtle: #1e293b;
+      --border-dashed: #334155;
+​
+      --text-main: #f1f5f9;
+      --text-strong: #ffffff;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+​
+      --blue-600: #2563eb;
+      --blue-700: #60a5fa;
+      --blue-800: #93c5fd;
+      --blue-900: #bfdbfe;
+      --blue-bg-badge: rgba(30, 58, 138, 0.45);
+      --blue-text-badge: #93c5fd;
+      --blue-bg-soft: rgba(23, 37, 84, 0.35);
+      --blue-border-soft: rgba(30, 58, 138, 0.55);
+      --blue-border-input: #1e40af;
+      --blue-text-soft: rgba(147, 197, 253, 0.85);
+      --blue-track: rgba(30, 58, 138, 0.5);
+​
+      --amber-500: #f59e0b;
+      --amber-bg-soft: rgba(69, 26, 3, 0.3);
+      --amber-bg-row: rgba(69, 26, 3, 0.22);
+      --amber-border-soft: rgba(120, 53, 15, 0.55);
+      --amber-text: #fcd34d;
+      --amber-text-strong: #fde68a;
+​
+      --violet-500: #8b5cf6;
+      --violet-600: #8b5cf6;
+      --violet-bg-soft: rgba(46, 16, 101, 0.3);
+      --violet-bg-row: rgba(46, 16, 101, 0.22);
+      --violet-border-soft: rgba(76, 29, 149, 0.55);
+      --violet-text: #c4b5fd;
+      --violet-text-strong: #ddd6fe;
+​
+      --emerald-600: #34d399;
+      --emerald-700: #34d399;
+      --emerald-800: #6ee7b7;
+      --emerald-bg-soft: rgba(6, 78, 59, 0.3);
+      --emerald-bg-row: rgba(6, 78, 59, 0.32);
+      --emerald-border: rgba(4, 120, 87, 0.8);
+      --emerald-border-row: #065f46;
+      --emerald-ring: rgba(6, 95, 70, 0.55);
+​
+      --red-500: #f87171;
+      --red-600: #f87171;
+      --red-700: #fca5a5;
+      --red-800: #fca5a5;
+      --red-bg-soft: rgba(69, 10, 10, 0.5);
+      --red-bg-row: rgba(69, 10, 10, 0.38);
+      --red-border: rgba(153, 27, 27, 0.75);
+​
+      --net-card-bg: rgba(30, 41, 59, 0.8);
+      --net-card-top: #f1f5f9;
+      --net-dot: #ffffff;
+​
+      --track-bg: #334155;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+    }
+​
+    /* ===== Базовый сброс и типографика ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+​
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      overflow-x: clip;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+​
+    @media (min-width: 640px) {
+      body { padding: 24px 24px; }
+    }
+    @media (min-width: 1024px) {
+      body { padding: 24px 32px; }
+    }
+​
+    button, input {
+      font-family: inherit;
+    }
+​
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+​
+    .hidden {
+      display: none !important;
+    }
+​
+    /* ===== Контейнер и шапка ===== */
+    .app-container {
+      max-width: 1152px;
+      margin: 0 auto;
+    }
+​
+    .app-header {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+​
+    @media (min-width: 768px) {
+      .app-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+​
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+​
+    .app-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-strong);
+    }
+​
+    @media (min-width: 640px) {
+      .app-title { font-size: 30px; }
+    }
+​
+    .badge-accrual {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      background-color: var(--blue-bg-badge);
+      color: var(--blue-text-badge);
+    }
+​
+    .app-subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+​
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+​
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+​
+    .btn-action:hover {
+      background-color: var(--bg-hover);
+    }
+​
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+​
+    .icon-sm {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+​
+    .icon-sun { color: #fbbf24; }
+    .icon-moon { color: #475569; }
+​
+    /* ===== Блок-справка (details) ===== */
+    .help-details {
+      margin-bottom: 24px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+​
+    .help-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      transition: background-color 0.15s ease;
+    }
+​
+    .help-summary::-webkit-details-marker {
+      display: none;
+    }
+​
+    .help-summary:hover {
+      background-color: var(--bg-summary-hover);
+    }
+​
+    .help-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+​
+    .icon-info {
+      width: 20px;
+      height: 20px;
+      color: var(--blue-700);
+      flex-shrink: 0;
+    }
+​
+    .help-summary-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+​
+    .chevron-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--text-faint);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+​
+    .help-details[open] .chevron-icon {
+      transform: rotate(180deg);
+    }
+​
+    .help-body {
+      padding: 10px 20px 20px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 14px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+​
+    .help-body p {
+      margin: 0;
+    }
+​
+    .help-body strong {
+      color: var(--text-strong);
+    }
+​
+    .help-steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+​
+    @media (min-width: 768px) {
+      .help-steps-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+​
+    .help-step {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+    }
+​
+    .help-step.amber {
+      background-color: var(--amber-bg-soft);
+      border-color: var(--amber-border-soft);
+    }
+​
+    .help-step.violet {
+      background-color: var(--violet-bg-soft);
+      border-color: var(--violet-border-soft);
+    }
+​
+    .help-step.neutral {
+      background-color: var(--bg-muted);
+      border-color: var(--border-default);
+    }
+​
+    .help-step-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+​
+    .help-step.amber .help-step-title { color: var(--amber-text-strong); }
+    .help-step.violet .help-step-title { color: var(--violet-text-strong); }
+    .help-step.neutral .help-step-title { color: var(--text-strong); }
+​
+    .help-formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+​
+    .help-step p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+​
+    .help-notes {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+​
+    @media (min-width: 640px) {
+      .help-notes {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .help-notes .col-span-2 {
+        grid-column: span 2;
+      }
+    }
+​
+    .mono-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+​
+    /* ===== Главная двухколоночная сетка ===== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+​
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+      .col-left { grid-column: span 5; }
+      .col-right { grid-column: span 7; }
+    }
+​
+    .col-left, .col-right, .results-stack, .card {
+      min-width: 0;
+    }
+​
+    .col-right, .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+​
+    /* ===== Карточки ===== */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+​
+    @media (min-width: 640px) {
+      .card { padding: 24px; }
+    }
+​
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+​
+    @media (min-width: 640px) {
+      .card-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+​
+    .card-header-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+​
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+​
+    .card-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+​
+    /* ===== Сегментированный переключатель режимов ===== */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background-color: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      margin: 14px 0 20px;
+    }
+​
+    .mode-btn {
+      min-width: 0;
+      padding: 8px 6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.25;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+​
+    @media (min-width: 640px) {
+      .mode-btn {
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+    }
+​
+    .mode-btn:hover {
+      color: var(--text-strong);
+    }
+​
+    .mode-btn.active {
+      background-color: var(--bg-card);
+      color: var(--blue-600);
+      box-shadow: var(--shadow-sm);
+    }
+​
+    html.dark .mode-btn.active {
+      color: #60a5fa;
+    }
+​
+    .sub-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background-color: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+    }
+​
+    .mix-goal-switcher,
+    .sens-switcher {
+      width: 100%;
+    }
+​
+    @media (min-width: 640px) {
+      .mix-goal-switcher {
+        width: auto;
+        min-width: 240px;
+      }
+      .sens-switcher {
+        width: auto;
+      }
+    }
+​
+    .sub-btn {
+      min-width: 0;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+​
+    .sub-btn:hover {
+      color: var(--text-strong);
+    }
+​
+    .sub-btn.active {
+      background-color: var(--bg-card);
+      color: var(--blue-600);
+      box-shadow: var(--shadow-sm);
+    }
+​
+    html.dark .sub-btn.active {
+      color: #60a5fa;
+    }
+​
+    .sub-switcher.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+​
+    .sens-unreach {
+      color: var(--red-600) !important;
+      font-weight: 600;
+    }
+​
+    .sens-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+​
+    /* Явный выбор источника прямых издержек с галочкой */
+    .radio-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+​
+    .radio-choice-btn {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+​
+    .radio-choice-btn:hover {
+      border-color: var(--blue-600);
+      color: var(--text-strong);
+    }
+​
+    .radio-choice-btn.active {
+      background-color: var(--blue-bg-soft);
+      border-color: var(--blue-600);
+      color: var(--blue-800);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+    }
+​
+    html.dark .radio-choice-btn.active {
+      color: #bfdbfe;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.3);
+    }
+​
+    .radio-check-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-default);
+      background-color: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      line-height: 1;
+      color: transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+​
+    .radio-choice-btn.active .radio-check-box {
+      background-color: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #ffffff;
+    }
+​
+    .direct-active-note {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+​
+    .direct-active-note strong {
+      color: var(--blue-700);
+    }
+​
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+​
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      background-color: var(--bg-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+    }
+​
+    /* Компактный переключатель ₽ / % для переменных расходов */
+    .unit-toggle {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background-color: var(--bg-muted);
+      border: 1px solid var(--border-default);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+​
+    .unit-toggle-btn {
+      padding: 2px 8px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+​
+    .unit-toggle-btn.active {
+      background-color: var(--blue-600);
+      color: #ffffff;
+    }
+​
+    /* ===== Поля ввода и группы ===== */
+    .form-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+​
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+​
+    .form-group.divider-solid {
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+​
+    .form-group.divider-dashed {
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-dashed);
+    }
+​
+    .group-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-faint);
+    }
+​
+    .group-label.accent-blue {
+      color: var(--blue-700);
+    }
+​
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+​
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+​
+    .field-label {
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+​
+    .field-label.target-label {
+      font-weight: 600;
+      color: var(--blue-900);
+    }
+​
+    .field-hint {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-faint);
+      margin-top: 1px;
+    }
+​
+    .num-input {
+      width: 144px;
+      flex-shrink: 0;
+      padding: 8px 12px;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-strong);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+​
+    .num-input:focus {
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+      background-color: var(--bg-card);
+    }
+​
+    .num-input.compact {
+      width: 96px;
+    }
+​
+    .num-input.target-input {
+      color: var(--blue-900);
+      background-color: var(--blue-bg-soft);
+      border-color: var(--blue-border-input);
+    }
+​
+    .num-input.target-input:focus {
+      background-color: var(--bg-card);
+    }
+​
+    /* Ползунки */
+    .range-input {
+      width: 100%;
+      height: 8px;
+      margin: 0;
+      background-color: var(--track-bg);
+      border-radius: 8px;
+      cursor: pointer;
+      accent-color: var(--blue-600);
+    }
+​
+    .range-input.accent-amber { accent-color: var(--amber-500); }
+    .range-input.accent-violet { accent-color: var(--violet-600); }
+    .range-input.accent-slate { accent-color: #475569; }
+    html.dark .range-input.accent-slate { accent-color: #cbd5e1; }
+    .range-input.accent-blue { accent-color: var(--blue-600); }
+    .range-input.accent-red { accent-color: var(--red-500); }
+    .range-input.accent-emerald { accent-color: var(--emerald-600); }
+    .range-input.track-blue { background-color: var(--blue-track); }
+​
+    /* Пресеты налоговых ставок */
+    .tax-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 2px;
+    }
+​
+    .tax-presets-label {
+      font-size: 12px;
+      color: var(--text-faint);
+      margin-right: 4px;
+    }
+​
+    .tax-preset {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+​
+    .tax-preset:hover {
+      background-color: var(--bg-hover);
+    }
+​
+    .tax-preset.is-active {
+      background-color: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #ffffff;
+    }
+​
+    /* ===== Сообщение об ошибке ===== */
+    .error-box {
+      border-radius: 16px;
+      background-color: var(--red-bg-soft);
+      border: 1px solid var(--red-border);
+      padding: 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--red-700);
+    }
+​
+    /* ===== Лестница безубыточности и метрики ===== */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+​
+    @media (min-width: 640px) {
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+​
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+​
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 .span-full { grid-column: span 2; }
+    }
+​
+    .grid-2 > *, .grid-3 > *, .mix-kpi-row > *, .mix-tier-controls > * {
+      min-width: 0;
+    }
+​
+    .bep-card {
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border-default);
+      border-top-width: 4px;
+    }
+​
+    .bep-card.ebitda {
+      background-color: var(--amber-bg-soft);
+      border-color: var(--amber-border-soft);
+      border-top-color: var(--amber-500);
+    }
+​
+    .bep-card.ebit {
+      background-color: var(--violet-bg-soft);
+      border-color: var(--violet-border-soft);
+      border-top-color: var(--violet-500);
+    }
+​
+    .bep-card.net {
+      background-color: var(--net-card-bg);
+      border-color: var(--border-default);
+      border-top-color: var(--net-card-top);
+    }
+​
+    .bep-card-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+​
+    .dot-sm {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+​
+    .dot-amber { background-color: var(--amber-500); }
+    .dot-violet { background-color: var(--violet-500); }
+    .dot-net { background-color: var(--net-dot); }
+    .dot-blue { background-color: var(--blue-600); }
+    html.dark .dot-blue { background-color: #60a5fa; }
+    .dot-red { background-color: var(--red-600); }
+    .dot-slate { background-color: #94a3b8; }
+    .dot-emerald { background-color: var(--emerald-600); }
+​
+    .bep-card-label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+​
+    .bep-card.ebitda .bep-card-label { color: var(--amber-text); }
+    .bep-card.ebit .bep-card-label { color: var(--violet-text); }
+    .bep-card.net .bep-card-label { color: var(--text-strong); }
+​
+    .bep-card-main {
+      display: block;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--text-strong);
+      overflow-wrap: anywhere;
+    }
+​
+    .bep-card-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+​
+    .bep-card-note {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+​
+    .metrics-row {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+​
+    .metric-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+    }
+​
+    .metric-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+​
+    .metric-inline {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+​
+    .metric-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-strong);
+      overflow-wrap: anywhere;
+    }
+​
+    .metric-val-md {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+​
+    .metric-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+​
+    /* Семантические цвета значений */
+    .text-positive { color: var(--emerald-700) !important; }
+    .text-negative { color: var(--red-600) !important; }
+    .text-neutral { color: var(--text-strong) !important; }
+​
+    /* ===== График ===== */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin: 12px 0 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+​
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+​
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+​
+    .chart-frame {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-subtle);
+    }
+​
+    #bepChart {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+​
+    .chart-tooltip {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 10;
+      pointer-events: none;
+      min-width: 196px;
+      max-width: calc(100% - 16px);
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-default);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+​
+    html.dark .chart-tooltip {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+​
+    .chart-tooltip-title {
+      font-weight: 700;
+      color: var(--text-strong);
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+​
+    .chart-tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 3px;
+    }
+​
+    .chart-tooltip-row span {
+      color: var(--text-muted);
+    }
+​
+    .chart-tooltip-row strong {
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+​
+    .chart-tooltip-ebt {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-default);
+    }
+​
+    /* ===== Блок целевой прибыли ===== */
+    .tax-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      background-color: var(--blue-bg-soft);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-border-soft);
+    }
+​
+    .target-box {
+      background-color: var(--blue-bg-soft);
+      border: 1px solid var(--blue-border-soft);
+      border-radius: 12px;
+      padding: 16px;
+    }
+​
+    .target-box-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--blue-text-soft);
+      margin-bottom: 4px;
+    }
+​
+    .target-box-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-strong);
+      overflow-wrap: anywhere;
+    }
+​
+    .target-gap-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+​
+    @media (min-width: 640px) {
+      .target-gap-val { font-size: 18px; }
+    }
+​
+    /* ===== Таблица Мини-ОПиУ ===== */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+​
+    .pnl-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+​
+    .pnl-table thead tr {
+      border-bottom: 1px solid var(--border-default);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+​
+    .pnl-table th {
+      padding: 0 8px 10px;
+      white-space: nowrap;
+    }
+​
+    .pnl-table th:first-child { text-align: left; padding-left: 0; padding-right: 12px; }
+    .pnl-table th:nth-child(2) { text-align: right; }
+    .pnl-table th:last-child { text-align: right; padding-right: 0; }
+​
+    .pnl-table tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+​
+    .pnl-table tbody tr:last-child {
+      border-bottom: none;
+    }
+​
+    .pnl-table td {
+      padding: 8px;
+      white-space: nowrap;
+    }
+​
+    .pnl-table td:first-child {
+      padding-left: 0;
+      padding-right: 12px;
+      white-space: normal;
+      color: var(--text-secondary);
+    }
+​
+    .pnl-table td:nth-child(2) {
+      text-align: right;
+      color: var(--text-strong);
+    }
+​
+    .pnl-table td:last-child {
+      text-align: right;
+      padding-right: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+​
+    .pnl-row-sub td:first-child { padding-left: 12px; color: var(--text-muted); }
+    .pnl-row-sub td:nth-child(2) { color: var(--text-secondary); }
+​
+    .pnl-row-strong td:first-child,
+    .pnl-row-strong td:nth-child(2),
+    .pnl-row-subtotal td:first-child,
+    .pnl-row-subtotal td:nth-child(2) {
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+​
+    .pnl-row-amber { background-color: var(--amber-bg-row); }
+    .pnl-row-amber td:first-child { font-weight: 600; color: var(--amber-text); padding-left: 8px; }
+    .pnl-row-amber td:nth-child(2) { font-weight: 600; color: var(--amber-text-strong); }
+    .pnl-row-amber td:last-child { padding-right: 8px; }
+​
+    .pnl-row-violet { background-color: var(--violet-bg-row); }
+    .pnl-row-violet td:first-child { font-weight: 600; color: var(--violet-text); padding-left: 8px; }
+    .pnl-row-violet td:nth-child(2) { font-weight: 600; color: var(--violet-text-strong); }
+    .pnl-row-violet td:last-child { padding-right: 8px; }
+​
+    .pnl-row-net-profit {
+      background-color: var(--emerald-bg-row);
+      border-top: 2px solid var(--emerald-border-row) !important;
+    }
+    .pnl-row-net-profit td:first-child { font-weight: 700; color: var(--emerald-800); padding-left: 8px; }
+    .pnl-row-net-profit td:nth-child(2) { font-weight: 700; color: var(--emerald-700); }
+    .pnl-row-net-profit td:last-child { font-weight: 600; color: var(--emerald-600); padding-right: 8px; }
+​
+    .pnl-row-net-loss {
+      background-color: var(--red-bg-row);
+      border-top: 2px solid var(--red-border) !important;
+    }
+    .pnl-row-net-loss td:first-child { font-weight: 700; color: var(--red-800); padding-left: 8px; }
+    .pnl-row-net-loss td:nth-child(2) { font-weight: 700; color: var(--red-700); }
+    .pnl-row-net-loss td:last-child { font-weight: 600; color: var(--red-600); padding-right: 8px; }
+​
+    /* ===== Карточки «Что если?» ===== */
+    .whatif-card {
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+​
+    .whatif-card.is-best {
+      background-color: var(--emerald-bg-soft);
+      border-color: var(--emerald-border);
+      box-shadow: 0 0 0 1px var(--emerald-ring);
+    }
+​
+    .whatif-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin-bottom: 4px;
+    }
+​
+    .whatif-detail {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+​
+    .whatif-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 600;
+      background-color: #059669;
+      color: #ffffff;
+    }
+​
+    .whatif-diff {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--emerald-700);
+    }
+​
+    .whatif-newbep {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+​
+    .whatif-none {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+​
+    .whatif-empty {
+      padding: 16px;
+      border-radius: 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+​
+    @media (min-width: 640px) {
+      .whatif-empty { grid-column: span 3; }
+    }
+​
+    /* ===== Режим «Платежи / %»: расшифровка издержек, матрица и микс сделок ===== */
+    .direct-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+​
+    .direct-summary-bar strong {
+      color: var(--text-strong);
+    }
+​
+    .detail-row-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+​
+    .rate-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+​
+    .rate-table thead tr {
+      border-bottom: 1px solid var(--border-default);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+​
+    .rate-table th {
+      padding: 0 8px 10px;
+      text-align: right;
+      white-space: nowrap;
+    }
+​
+    .rate-table th:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+​
+    .rate-table th:last-child {
+      padding-right: 0;
+    }
+​
+    .rate-table tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+​
+    .rate-table tbody tr:last-child {
+      border-bottom: none;
+    }
+​
+    .rate-table td {
+      padding: 8px;
+      text-align: right;
+      white-space: nowrap;
+      color: var(--text-strong);
+    }
+​
+    .rate-table td:first-child {
+      text-align: left;
+      padding-left: 0;
+      font-weight: 600;
+    }
+​
+    .rate-table td:last-child {
+      padding-right: 0;
+    }
+​
+    .rate-row-current {
+      background-color: var(--blue-bg-soft);
+    }
+​
+    .rate-row-current td:first-child {
+      color: var(--blue-700);
+      padding-left: 8px;
+      border-radius: 6px 0 0 6px;
+    }
+​
+    .rate-row-current td:last-child {
+      padding-right: 8px;
+      border-radius: 0 6px 6px 0;
+    }
+​
+    .mix-tiers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+​
+    .mix-help-note {
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+​
+    .mix-help-note strong {
+      color: var(--text-strong);
+    }
+​
+    .mix-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+​
+    .mix-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background-color: var(--blue-bg-soft);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-border-soft);
+    }
+​
+    .mix-mode-badge.is-manual {
+      background-color: var(--amber-bg-soft);
+      color: var(--amber-text-strong);
+      border-color: var(--amber-border-soft);
+    }
+​
+    .btn-mix-auto {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+​
+    .btn-mix-auto:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--blue-600);
+      color: var(--text-strong);
+    }
+​
+    .mix-tier-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+    }
+​
+    .mix-tier-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+​
+    .mix-tier-top .mix-text-input {
+      flex: 1 1 140px;
+      min-width: 0;
+    }
+​
+    .mix-tier-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+​
+    @media (min-width: 640px) {
+      .mix-tier-controls {
+        grid-template-columns: 1fr 1.35fr;
+      }
+    }
+​
+    .mix-control-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+​
+    .mix-control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+​
+    .mix-col-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0;
+    }
+​
+    .mix-text-input {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-strong);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      outline: none;
+    }
+​
+    .mix-text-input:focus {
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+​
+    .mix-num-input {
+      width: 116px;
+      flex-shrink: 0;
+      padding: 6px 9px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-strong);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 9px;
+      outline: none;
+    }
+​
+    .mix-num-input.is-fee {
+      width: 78px;
+    }
+​
+    .mix-num-input:focus {
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+​
+    .btn-adjust-tier {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--blue-600);
+      background-color: var(--blue-bg-soft);
+      color: var(--blue-700);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+​
+    .btn-adjust-tier:hover:not(:disabled) {
+      background-color: var(--blue-600);
+      color: #ffffff;
+    }
+​
+    .btn-adjust-tier.is-decrease {
+      border-color: var(--amber-500);
+      background-color: var(--amber-bg-soft);
+      color: var(--amber-text-strong);
+    }
+​
+    .btn-adjust-tier.is-decrease:hover:not(:disabled) {
+      background-color: var(--amber-500);
+      color: #ffffff;
+    }
+​
+    .btn-adjust-tier:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+​
+    .btn-adjust-tier:disabled {
+      opacity: 0.65;
+      cursor: default;
+      border-color: var(--border-default);
+      background-color: var(--bg-muted);
+      color: var(--text-muted);
+    }
+​
+    .mix-status-ok {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--emerald-bg-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-800);
+      font-size: 12px;
+      font-weight: 500;
+    }
+​
+    .mix-warn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--amber-bg-soft);
+      border: 1px solid var(--amber-border-soft);
+      color: var(--amber-text-strong);
+      font-size: 12px;
+      font-weight: 500;
+    }
+​
+    .mix-result-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background-color: var(--blue-bg-soft);
+      border: 1px solid var(--blue-border-soft);
+    }
+​
+    .mix-result-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+​
+    .mix-kpi-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+​
+    @media (min-width: 640px) {
+      .mix-kpi-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+​
+    .mix-kpi {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-default);
+    }
+​
+    .mix-kpi-label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+​
+    .mix-kpi-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+​
+    .mix-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+​
+    .mix-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+​
+    .mix-bar-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+​
+    .mix-bar-top strong {
+      color: var(--text-strong);
+    }
+​
+    .mix-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: var(--border-default);
+      overflow: hidden;
+    }
+​
+    .mix-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background-color: var(--blue-600);
+      transition: width 0.2s ease;
+    }
+​
+    .btn-apply-rate {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--blue-600);
+      background-color: var(--blue-600);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+​
+    .btn-apply-rate:hover {
+      opacity: 0.92;
+    }
+​
+    .btn-apply-rate:active {
+      transform: scale(0.98);
+    }
+​
+    /* ===== Тонкая подстройка под узкие экраны телефонов ===== */
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 12px;
+      }
+      .app-title {
+        font-size: 21px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .help-summary {
+        padding: 12px 16px;
+      }
+      .help-body {
+        padding: 10px 16px 16px;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .btn-action {
+        flex: 1 1 auto;
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+      .field-top {
+        gap: 8px;
+      }
+      .field-label {
+        font-size: 13px;
+      }
+      .num-input {
+        width: 122px;
+        padding: 7px 10px;
+      }
+      .num-input.compact {
+        width: 82px;
+      }
+      .sub-btn {
+        font-size: 11px;
+        padding: 6px 5px;
+      }
+      .chart-tooltip {
+        min-width: 168px;
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+      .pnl-table {
+        font-size: 13px;
+      }
+      .rate-table {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+​
+  <div class="app-container">
+​
+    <!-- Шапка калькулятора -->
+    <header class="app-header">
+      <div>
+        <div class="header-title-row">
+          <h1 class="app-title">Калькулятор точки безубыточности</h1>
+          <span class="badge-accrual">Метод начислений</span>
+        </div>
+        <p class="app-subtitle">
+          Лестница безубыточности (EBITDA, EBIT, Чистая прибыль), целевой план, мини-ОПиУ и анализ рычагов
+        </p>
+      </div>
+​
+      <div class="header-actions">
+        <button id="themeToggleBtn" type="button" class="btn-action" aria-label="Переключить тему оформления">
+          <svg id="iconSun" class="icon-sm icon-sun hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="iconMoon" class="icon-sm icon-moon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="themeLabel">Тёмная тема</span>
+        </button>
+​
+        <button id="resetBtn" type="button" class="btn-action">
+          Сбросить значения
+        </button>
+      </div>
+    </header>
+​
+    <!-- Сворачиваемый блок-справка -->
+    <details class="help-details">
+      <summary class="help-summary">
+        <div class="help-summary-left">
+          <svg class="icon-info" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="help-summary-title">
+            Как работает калькулятор и как считается точка безубыточности
+          </span>
+        </div>
+        <svg class="chevron-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </summary>
+​
+      <div class="help-body">
+        <p>
+          <strong>Точка безубыточности (ТБ)</strong> — это минимальный объём продаж, при котором выручка полностью покрывает расходы, а прибыль равна нулю. Расчёт ведётся <strong>по методу начислений (логика ОПиУ / P&amp;L)</strong>: учитываются все начисленные доходы и расходы месяца (включая амортизацию и проценты по кредиту), но <em>не</em> учитывается возврат тела кредита. В режиме «По выручке» расчёт идёт через долю маржи (<span class="mono-inline">1 − % переменных</span>), а в режиме «Платежи / %» — через чистую маржу от оборота (<span class="mono-inline">Комиссия клиента % × (1 − % прямых издержек)</span>).
+        </p>
+​
+        <div class="help-steps-grid">
+          <div class="help-step amber">
+            <div class="help-step-title">1. ТБ по EBITDA</div>
+            <div class="help-formula">OPEX ÷ Маржа (или доля маржи)</div>
+            <p>Сколько нужно продать, чтобы покрыть постоянные операционные расходы без учёта амортизации и кредитов.</p>
+          </div>
+          <div class="help-step violet">
+            <div class="help-step-title">2. ТБ по EBIT</div>
+            <div class="help-formula">(OPEX + Амортизация) ÷ Маржа</div>
+            <p>Выход самого бизнеса в ноль с учётом износа оборудования, но до вычета процентов банку.</p>
+          </div>
+          <div class="help-step neutral">
+            <div class="help-step-title">3. ТБ по чистой прибыли</div>
+            <div class="help-formula">(OPEX + Аморт. + %) ÷ Маржа</div>
+            <p>Полный выход в ноль после процентов по кредиту. Все результаты округляются вверх до целых единиц или рублей.</p>
+          </div>
+        </div>
+​
+        <div class="help-notes">
+          <div>
+            <strong>Маржинальный доход на ед.:</strong> Цена − Переменные расходы на ед.
+          </div>
+          <div>
+            <strong>Запас прочности:</strong> (План − Полная ТБ) ÷ План × 100%.
+          </div>
+          <div class="col-span-2">
+            <strong>Почему налог на прибыль не сдвигает точку безубыточности?</strong> При нулевой прибыли до налогов (EBT = 0) налог тоже равен нулю. Зато налог напрямую влияет на <strong>целевую чистую прибыль</strong>: чтобы получить <span class="mono-inline">TP</span> чистыми, нужно заработать до налога <span class="mono-inline">EBT = TP ÷ (1 − ставка)</span>.
+          </div>
+        </div>
+      </div>
+    </details>
+​
+    <!-- Двухколоночная сетка -->
+    <main class="main-grid">
+​
+      <!-- Левая колонка: форма параметров -->
+      <section class="card col-left">
+        <h2 class="card-title">Параметры бизнеса</h2>
+​
+        <!-- Переключатель режима расчёта -->
+        <div class="mode-switcher" role="tablist" aria-label="Режим расчёта">
+          <button type="button" id="modeUnitsBtn" class="mode-btn active" role="tab" aria-selected="true">
+            В штуках
+          </button>
+          <button type="button" id="modeRevenueBtn" class="mode-btn" role="tab" aria-selected="false">
+            По выручке
+          </button>
+          <button type="button" id="modePaymentsBtn" class="mode-btn" role="tab" aria-selected="false">
+            Платежи / %
+          </button>
+        </div>
+​
+        <div class="form-groups">
+          <!-- Группа 1: Постоянные начисления -->
+          <div class="form-group">
+            <div class="group-label">Постоянные начисления (в месяц)</div>
+​
+            <div class="field-block">
+              <div class="field-top">
+                <label for="fixedCosts" class="field-label">OPEX (аренда, ФОТ и пр.), ₽</label>
+                <input type="text" inputmode="numeric" id="fixedCosts" value="500 000" autocomplete="off" class="num-input tabular-nums">
+              </div>
+              <input type="range" id="fixedCostsRange" value="500000" min="0" max="5000000" step="10000" class="range-input accent-amber">
+            </div>
+​
+            <div class="field-block">
+              <div class="field-top">
+                <label for="depreciation" class="field-label">Амортизация, ₽</label>
+                <input type="text" inputmode="numeric" id="depreciation" value="50 000" autocomplete="off" class="num-input tabular-nums">
+              </div>
+              <input type="range" id="depreciationRange" value="50000" min="0" max="1000000" step="5000" class="range-input accent-violet">
+            </div>
+​
+            <div class="field-block">
+              <div class="field-top">
+                <label for="interest" class="field-label">
+                  Проценты по кредиту, ₽
+                  <span class="field-hint">Без учёта тела долга</span>
+                </label>
+                <input type="text" inputmode="numeric" id="interest" value="30 000" autocomplete="off" class="num-input tabular-nums">
+              </div>
+              <input type="range" id="interestRange" value="30000" min="0" max="1000000" step="5000" class="range-input accent-slate">
+            </div>
+          </div>
+​
+          <!-- Группа 2А: Режим «В штуках» -->
+          <div id="unitInputsGroup" class="form-group divider-solid">
+            <div class="group-label">Юнит-экономика и план</div>
+​
+            <!-- Цена за единицу (до 2 знаков после запятой) -->
+            <div class="field-block">
+              <div class="field-top">
+                <label for="price" class="field-label">Цена за единицу, ₽</label>
+                <input type="text" inputmode="decimal" id="price" value="2 500" autocomplete="off" class="num-input tabular-nums">
+              </div>
+              <input type="range" id="priceRange" value="2500" min="0" max="20000" step="100" class="range-input accent-blue">
+            </div>
+​
+            <!-- Переменные расходы на ед. (в ₽ или в % от цены) -->
+            <div class="field-block">
+              <div class="field-top">
+                <div class="field-label">
+                  <label id="vcUnitLabel" for="variableCost">Переменные расходы</label>
+                  <span class="unit-toggle" role="group" aria-label="Единица переменных расходов">
+                    <button type="button" id="vcModeRubBtn" class="unit-toggle-btn active">₽</button>
+                    <button type="button" id="vcModePctBtn" class="unit-toggle-btn">%</button>
+                  </span>
+                  <span id="vcUnitHint" class="field-hint">На единицу товара, ₽</span>
+                </div>
+                <input type="text" inputmode="decimal" id="variableCost" value="1 500" autocomplete="off" class="num-input tabular-nums">
+                <input type="text" inputmode="decimal" id="variableCostPct" value="60" autocomplete="off" class="num-input compact tabular-nums hidden">
+              </div>
+              <input type="range" id="variableCostRange" value="1500" min="0" max="15000" step="100" class="range-input accent-red">
+              <input type="range" id="variableCostPctRange" value="60" min="0" max="99" step="1" class="range-input accent-red hidden">
+            </div>
+​
+            <!-- Плановый объём продаж (целое) -->
+            <div class="field-block">
+              <div class="field-top">
+                <label for="plannedVolume" class="field-label">Плановый объём продаж, шт.</label>
+                <input type="text" inputmode="numeric" id="plannedVolume" value="700" autocomplete="off" class="num-input tabular-nums">
+              </div>
+              <input type="range" id="plannedVolumeRange" value="700" min="0" max="5000" step="10" class="range-input accent-emerald">
+            </div>
+          </div>
+​
+          <!-- Группа 2Б: Режим «По выручке (без штук)» -->
+          <div id="revenueInputsGroup" class="form-group divider-solid hidden">
+            <div class="group-label">Выручка и доля переменных</div>
+​
+            <!-- Плановая выручка (целое) -->
+            <div class="field-block">
+              <div class="field-top">
+                <label for="plannedRevenue" class="field-label">Плановая выручка, ₽</label>
+                <input type="text" inputmode="numeric" id="plannedRevenue" value="1 750 000" autocomplete="off" class="num-input tabular-nums">
+              </div>
+              <input type="range" id="plannedRevenueRange" value="1750000" min="0" max="10000000" step="50000" class="range-input accent-emerald">
+            </div>
+​
+            <!-- Переменные расходы, % от выручки -->
+            <div class="field-block">
+              <div class="field-top">
+                <label for="revenueVcPct" class="field-label">
+                  Переменные расходы, %
+                  <span class="field-hint">Доля от выручки (маржа = 100% − %)</span>
+                </label>
+                <input type="text" inputmode="decimal" id="revenueVcPct" value="60" autocomplete="off" class="num-input compact tabular-nums">
+              </div>
+              <input type="range" id="revenueVcPctRange" value="60" min="0" max="99" step="1" class="range-input accent-red">
+            </div>
+          </div>
+​
+          <!-- Группа 2В: Режим «Платежи / %» (трансграничные платежи и комиссионная модель) -->
+          <div id="paymentsInputsGroup" class="form-group divider-solid hidden">
+            <div class="group-label">Оборот, комиссия и прямые издержки</div>
+​
+            <!-- Плановый оборот платежей -->
+            <div class="field-block">
+              <div class="field-top">
+                <label for="plannedTurnover" class="field-label">
+                  Плановый оборот платежей, ₽
+                  <span class="field-hint">Объём клиентских переводов в месяц</span>
+                </label>
+                <input type="text" inputmode="numeric" id="plannedTurnover" value="50 000 000" autocomplete="off" class="num-input tabular-nums">
+              </div>
+              <input type="range" id="plannedTurnoverRange" value="50000000" min="0" max="300000000" step="1000000" class="range-input accent-emerald">
+            </div>
+​
+            <!-- Комиссия клиента, % -->
+            <div class="field-block">
+              <div class="field-top">
+                <label for="clientFeePct" class="field-label">
+                  Комиссия клиента, %
+                  <span id="clientFeeHint" class="field-hint">Наш доход: 1 000 000 ₽ при плане</span>
+                </label>
+                <input type="text" inputmode="decimal" id="clientFeePct" value="2" autocomplete="off" class="num-input compact tabular-nums">
+              </div>
+              <input type="range" id="clientFeePctRange" value="2" min="0.1" max="8" step="0.05" class="range-input accent-blue">
+            </div>
+​
+            <!-- Переключатель способа задания прямых издержек -->
+            <div class="field-block">
+              <span class="field-label">Какой вариант прямых издержек использовать в расчёте</span>
+              <div class="radio-choice-grid" role="radiogroup" aria-label="Вариант расчёта прямых издержек">
+                <button type="button" id="payDirectSummaryBtn" class="radio-choice-btn active" role="radio" aria-checked="true">
+                  <span class="radio-check-box" aria-hidden="true">✓</span>
+                  <span>Одной строкой</span>
+                </button>
+                <button type="button" id="payDirectDetailedBtn" class="radio-choice-btn" role="radio" aria-checked="false">
+                  <span class="radio-check-box" aria-hidden="true">✓</span>
+                  <span>По 4 статьям</span>
+                </button>
+              </div>
+              <div id="payDirectActiveNote" class="direct-active-note tabular-nums">
+                В расчёте участвует: <strong>одной строкой (30,0%)</strong>
+              </div>
+            </div>
+​
+            <!-- Вариант 1: Прямые издержки одной строкой -->
+            <div id="payDirectSummaryBox" class="field-block">
+              <div class="field-top">
+                <div class="field-label">
+                  <label id="payDirectTotalLabel" for="payDirectTotalPct">Всего прямые издержки</label>
+                  <span class="unit-toggle" role="group" aria-label="Единица прямых издержек">
+                    <button type="button" data-pay-item="total" data-unit="pct" class="unit-toggle-btn pay-unit-btn active">%</button>
+                    <button type="button" data-pay-item="total" data-unit="rub" class="unit-toggle-btn pay-unit-btn">₽</button>
+                  </span>
+                  <span id="payDirectTotalHint" class="field-hint">% от комиссии клиента</span>
+                </div>
+                <input type="text" inputmode="decimal" id="payDirectTotalPct" value="30" autocomplete="off" class="num-input compact tabular-nums">
+                <input type="text" inputmode="numeric" id="payDirectTotalRub" value="300 000" autocomplete="off" class="num-input tabular-nums hidden">
+              </div>
+              <input type="range" id="payDirectTotalPctRange" value="30" min="0" max="99" step="1" class="range-input accent-red">
+              <input type="range" id="payDirectTotalRubRange" value="300000" min="0" max="5000000" step="10000" class="range-input accent-red hidden">
+            </div>
+​
+            <!-- Вариант 2: Расшифровка прямых издержек по 4 статьям -->
+            <div id="payDirectDetailedBox" class="form-group hidden">
+              <!-- 1. Комиссия партнёрам за перевод -->
+              <div class="detail-row-card">
+                <div class="field-top">
+                  <div class="field-label">
+                    <label id="payPartnerLabel" for="payPartnerPct">Комиссия партнёрам</label>
+                    <span class="unit-toggle" role="group" aria-label="Единица комиссии партнёрам">
+                      <button type="button" data-pay-item="partner" data-unit="pct" class="unit-toggle-btn pay-unit-btn active">%</button>
+                      <button type="button" data-pay-item="partner" data-unit="rub" class="unit-toggle-btn pay-unit-btn">₽</button>
+                    </span>
+                    <span id="payPartnerHint" class="field-hint">% от комиссии клиента</span>
+                  </div>
+                  <input type="text" inputmode="decimal" id="payPartnerPct" value="15" autocomplete="off" class="num-input compact tabular-nums">
+                  <input type="text" inputmode="numeric" id="payPartnerRub" value="150 000" autocomplete="off" class="num-input tabular-nums hidden">
+                </div>
+              </div>
+​
+              <!-- 2. РКО -->
+              <div class="detail-row-card">
+                <div class="field-top">
+                  <div class="field-label">
+                    <label id="payRkoLabel" for="payRkoPct">РКО</label>
+                    <span class="unit-toggle" role="group" aria-label="Единица РКО">
+                      <button type="button" data-pay-item="rko" data-unit="pct" class="unit-toggle-btn pay-unit-btn active">%</button>
+                      <button type="button" data-pay-item="rko" data-unit="rub" class="unit-toggle-btn pay-unit-btn">₽</button>
+                    </span>
+                    <span id="payRkoHint" class="field-hint">% от комиссии клиента</span>
+                  </div>
+                  <input type="text" inputmode="decimal" id="payRkoPct" value="5" autocomplete="off" class="num-input compact tabular-nums">
+                  <input type="text" inputmode="numeric" id="payRkoRub" value="50 000" autocomplete="off" class="num-input tabular-nums hidden">
+                </div>
+              </div>
+​
+              <!-- 3. КВ -->
+              <div class="detail-row-card">
+                <div class="field-top">
+                  <div class="field-label">
+                    <label id="payKvLabel" for="payKvPct">КВ (вознаграждение)</label>
+                    <span class="unit-toggle" role="group" aria-label="Единица КВ">
+                      <button type="button" data-pay-item="kv" data-unit="pct" class="unit-toggle-btn pay-unit-btn active">%</button>
+                      <button type="button" data-pay-item="kv" data-unit="rub" class="unit-toggle-btn pay-unit-btn">₽</button>
+                    </span>
+                    <span id="payKvHint" class="field-hint">% от комиссии клиента</span>
+                  </div>
+                  <input type="text" inputmode="decimal" id="payKvPct" value="8" autocomplete="off" class="num-input compact tabular-nums">
+                  <input type="text" inputmode="numeric" id="payKvRub" value="80 000" autocomplete="off" class="num-input tabular-nums hidden">
+                </div>
+              </div>
+​
+              <!-- 4. Прочие расходы по сделкам -->
+              <div class="detail-row-card">
+                <div class="field-top">
+                  <div class="field-label">
+                    <label id="payOtherLabel" for="payOtherPct">Прочие расходы по сделкам</label>
+                    <span class="unit-toggle" role="group" aria-label="Единица прочих расходов">
+                      <button type="button" data-pay-item="other" data-unit="pct" class="unit-toggle-btn pay-unit-btn active">%</button>
+                      <button type="button" data-pay-item="other" data-unit="rub" class="unit-toggle-btn pay-unit-btn">₽</button>
+                    </span>
+                    <span id="payOtherHint" class="field-hint">% от комиссии клиента</span>
+                  </div>
+                  <input type="text" inputmode="decimal" id="payOtherPct" value="2" autocomplete="off" class="num-input compact tabular-nums">
+                  <input type="text" inputmode="numeric" id="payOtherRub" value="20 000" autocomplete="off" class="num-input tabular-nums hidden">
+                </div>
+              </div>
+​
+              <div class="direct-summary-bar tabular-nums">
+                <span>Итого прямые издержки:</span>
+                <strong id="payDetailedSummaryText">30,0% от комиссии (300 000 ₽)</strong>
+              </div>
+            </div>
+          </div>
+​
+          <!-- Группа 3: Целевая чистая прибыль и налог на прибыль -->
+          <div class="form-group divider-dashed">
+            <div class="group-label accent-blue">Цель и налогообложение</div>
+​
+            <div class="field-block">
+              <div class="field-top">
+                <label for="targetProfit" class="field-label target-label">Целевая чистая прибыль, ₽</label>
+                <input type="text" inputmode="numeric" id="targetProfit" value="300 000" autocomplete="off" class="num-input target-input tabular-nums">
+              </div>
+              <input type="range" id="targetProfitRange" value="300000" min="0" max="3000000" step="10000" class="range-input accent-blue track-blue">
+            </div>
+​
+            <div class="field-block">
+              <div class="field-top">
+                <label for="taxRate" class="field-label">Налог на прибыль, %</label>
+                <input type="text" inputmode="decimal" id="taxRate" value="25" autocomplete="off" class="num-input compact tabular-nums">
+              </div>
+              <input type="range" id="taxRateRange" value="25" min="0" max="50" step="1" class="range-input accent-blue">
+              <div class="tax-presets">
+                <span class="tax-presets-label">Ставка:</span>
+                <button type="button" data-tax="0" class="tax-preset">0%</button>
+                <button type="button" data-tax="15" class="tax-preset">15%</button>
+                <button type="button" data-tax="20" class="tax-preset">20%</button>
+                <button type="button" data-tax="25" class="tax-preset">25%</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+​
+      <!-- Правая колонка: ошибка валидации и аналитика -->
+      <div class="col-right">
+​
+        <div id="errorBox" role="alert" class="error-box hidden"></div>
+​
+        <div id="resultsWrapper" class="results-stack">
+​
+          <!-- 1. Лестница безубыточности и ключевые метрики -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Лестница точки безубыточности</h2>
+              <span id="bepRoundingCaption" class="card-caption">Округление вверх до целых шт.</span>
+            </div>
+​
+            <div class="grid-3">
+              <div class="bep-card ebitda">
+                <div class="bep-card-head">
+                  <i class="dot-sm dot-amber"></i>
+                  <span class="bep-card-label">По EBITDA</span>
+                </div>
+                <strong id="outBepEbitdaMain" class="bep-card-main tabular-nums">0 шт.</strong>
+                <span id="outBepEbitdaSub" class="bep-card-sub tabular-nums">0 ₽</span>
+                <span class="bep-card-note">Покрывает OPEX</span>
+              </div>
+​
+              <div class="bep-card ebit">
+                <div class="bep-card-head">
+                  <i class="dot-sm dot-violet"></i>
+                  <span class="bep-card-label">По EBIT</span>
+                </div>
+                <strong id="outBepEbitMain" class="bep-card-main tabular-nums">0 шт.</strong>
+                <span id="outBepEbitSub" class="bep-card-sub tabular-nums">0 ₽</span>
+                <span class="bep-card-note">+ амортизация</span>
+              </div>
+​
+              <div class="bep-card net">
+                <div class="bep-card-head">
+                  <i class="dot-sm dot-net"></i>
+                  <span class="bep-card-label">ТБ по чистой прибыли</span>
+                </div>
+                <strong id="outBepNetMain" class="bep-card-main tabular-nums">0 шт.</strong>
+                <span id="outBepNetSub" class="bep-card-sub tabular-nums">0 ₽</span>
+                <span class="bep-card-note">+ проценты (налог в нуле = 0 ₽)</span>
+              </div>
+            </div>
+​
+            <div class="grid-3 metrics-row">
+              <div class="metric-box">
+                <span id="outMarginLabel" class="metric-label">Маржинальный доход на ед.</span>
+                <div class="metric-inline">
+                  <strong id="outMargin" class="metric-val tabular-nums">0 ₽</strong>
+                  <span id="outMarginPct" class="metric-sub tabular-nums">0%</span>
+                </div>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Запас прочности (от полной ТБ)</span>
+                <strong id="outSafety" class="metric-val tabular-nums">0%</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Чистая прибыль (по плану)</span>
+                <div class="metric-inline">
+                  <strong id="outPlanNetProfit" class="metric-val tabular-nums">0 ₽</strong>
+                  <span id="outPlanNetMargin" class="metric-sub tabular-nums">0%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+​
+          <!-- 2. Адаптивный SVG-график -->
+          <section class="card">
+            <h2 class="card-title">График безубыточности</h2>
+​
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-dot dot-blue"></i><span id="legendRevText">Выручка</span></span>
+              <span class="legend-item"><i class="legend-dot dot-red"></i>Полные расходы</span>
+              <span class="legend-item"><i class="legend-dot dot-slate"></i>Постоянные (все)</span>
+              <span class="legend-item"><i class="legend-dot dot-amber"></i>ТБ EBITDA</span>
+              <span class="legend-item"><i class="legend-dot dot-violet"></i>ТБ EBIT</span>
+              <span class="legend-item"><i class="legend-dot dot-net"></i>Полная ТБ</span>
+              <span class="legend-item"><i class="legend-dot dot-emerald"></i>План</span>
+            </div>
+​
+            <div class="chart-frame">
+              <svg id="bepChart" viewBox="0 0 600 310" role="img" aria-label="График точки безубыточности с тремя порогами"></svg>
+              <div id="chartTooltip" class="chart-tooltip hidden"></div>
+            </div>
+          </section>
+​
+          <!-- 3. Целевая чистая прибыль -->
+          <section class="card">
+            <div class="card-header-inline">
+              <h2 class="card-title">Для достижения целевой чистой прибыли</h2>
+              <div class="badge-group">
+                <span id="outTargetDirectBadge" class="source-badge hidden tabular-nums">Издержки: одной строкой (30,0%)</span>
+                <span id="outTargetTaxBadge" class="tax-badge">Налог 25%</span>
+              </div>
+            </div>
+​
+            <div class="grid-2">
+              <div class="target-box">
+                <span id="outTargetPrimaryLabel" class="target-box-label">Нужный объём продаж</span>
+                <strong id="outTargetPrimaryVal" class="target-box-val tabular-nums">0 шт.</strong>
+              </div>
+              <div class="target-box">
+                <span id="outTargetSecondaryLabel" class="target-box-label">Нужная выручка</span>
+                <strong id="outTargetSecondaryVal" class="target-box-val tabular-nums">0 ₽</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Прибыль до налога (EBT)</span>
+                <strong id="outTargetEbt" class="metric-val-md tabular-nums">0 ₽</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Сумма налога на прибыль</span>
+                <strong id="outTargetTax" class="metric-val-md tabular-nums">0 ₽</strong>
+              </div>
+              <div class="target-box span-full">
+                <span class="target-box-label">Сравнение с текущим планом</span>
+                <strong id="outTargetGap" class="target-gap-val tabular-nums">0 шт.</strong>
+              </div>
+            </div>
+          </section>
+​
+          <!-- 4. Мини-ОПиУ -->
+          <section class="card">
+            <div class="card-header-inline">
+              <h2 class="card-title">Мини-ОПиУ по плану продаж</h2>
+              <span id="pnlPlanLabel" class="card-caption tabular-nums">План: 700 шт.</span>
+            </div>
+​
+            <div class="table-wrap">
+              <table class="pnl-table">
+                <thead>
+                  <tr>
+                    <th>Показатель</th>
+                    <th>Сумма, ₽</th>
+                    <th>От выручки</th>
+                  </tr>
+                </thead>
+                <tbody id="pnlBody"></tbody>
+              </table>
+            </div>
+          </section>
+​
+          <!-- 5. Инсайты «Что если?» -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Инсайты «Что если?»</h2>
+              <span id="whatIfCaption" class="card-caption">Как снизится полная ТБ при изменении на 10%</span>
+            </div>
+​
+            <div id="whatIfContainer" class="grid-3"></div>
+          </section>
+​
+          <!-- 5Б. Анализ чувствительности (для режимов «В штуках» и «По выручке») -->
+          <section id="sensitivitySection" class="card">
+            <div class="card-header-inline">
+              <div>
+                <h2 class="card-title">Анализ чувствительности</h2>
+                <span id="sensCaption" class="card-caption">Как меняется полная ТБ и цель при изменении параметров</span>
+              </div>
+              <div id="sensTabs" class="sub-switcher cols-3 sens-switcher" role="tablist" aria-label="Фактор анализа чувствительности"></div>
+            </div>
+​
+            <div class="table-wrap">
+              <table class="rate-table">
+                <thead id="sensHead"></thead>
+                <tbody id="sensBody"></tbody>
+              </table>
+            </div>
+          </section>
+​
+          <!-- 6. Матрица ТБ по ставкам комиссии (только в режиме «Платежи / %») -->
+          <section id="payRateMatrixSection" class="card hidden">
+            <div class="card-header">
+              <h2 class="card-title">ТБ в зависимости от ставки комиссии</h2>
+              <span id="payRateMatrixCaption" class="card-caption">При текущих постоянных и прямых издержках</span>
+            </div>
+​
+            <div class="table-wrap">
+              <table class="rate-table">
+                <thead>
+                  <tr>
+                    <th>Комиссия</th>
+                    <th>Чистая маржа</th>
+                    <th>ТБ (оборот)</th>
+                    <th>Под цель (оборот)</th>
+                  </tr>
+                </thead>
+                <tbody id="payRateMatrixBody"></tbody>
+              </table>
+            </div>
+          </section>
+​
+          <!-- 7. Портфель сделок (автоподбор и ручная докрутка) -->
+          <section id="payDealMixSection" class="card hidden">
+            <div class="card-header-inline">
+              <div>
+                <h2 class="card-title">Портфель сделок (состав оборота)</h2>
+                <span class="card-caption">Автоподбор или ручной ввод с докруткой до ТБ / цели</span>
+              </div>
+              <div class="sub-switcher mix-goal-switcher" role="tablist" aria-label="Цель расчёта портфеля">
+                <button type="button" id="mixGoalBepBtn" class="sub-btn active" role="tab" aria-selected="true">Для ТБ</button>
+                <button type="button" id="mixGoalTargetBtn" class="sub-btn" role="tab" aria-selected="false">Под цель</button>
+              </div>
+            </div>
+​
+            <div class="mix-help-note">
+              <strong>Как это работает:</strong> сначала калькулятор автоматически подбирает минимальный оборот для выбранной вкладки — забирает самые маржинальные сделки (условные лимиты: до 5 млн ₽ по первой группе и до 25 млн ₽ по второй), а остаток добирает третьей группой. Вы можете менять ставки и обороты вручную или ползунками, а кнопка <strong>«Докрутить / Уменьшить»</strong> у любой строки автоматически подгонит оборот именно этой группы ровно под ТБ или цель (оставляя остальные две группы без изменений).
+            </div>
+​
+            <div class="mix-mode-bar">
+              <span id="mixModeBadge" class="mix-mode-badge">Автоподбор активен</span>
+              <button type="button" id="mixAutoFillBtn" class="btn-mix-auto">Заполнить автоматически</button>
+            </div>
+​
+            <div id="mixTiersList" class="mix-tiers-list"></div>
+​
+            <div id="mixResultBox" class="mix-result-box"></div>
+          </section>
+​
+        </div>
+      </div>
+    </main>
+  </div>
+​
+  <script>
+    // Ключ для сохранения состояния всех полей и режимов в localStorage
+    const STATE_STORAGE_KEY = 'bep_calc_state_v3';
+​
+    // Конфигурация полей: значение по умолчанию, допустимое число знаков после запятой и наличие ползунка
+    const FIELD_CONFIG = {
+      fixedCosts:        { default: 500000,   decimals: 0, hasRange: true },
+      depreciation:      { default: 50000,    decimals: 0, hasRange: true },
+      interest:          { default: 30000,    decimals: 0, hasRange: true },
+      price:             { default: 2500,     decimals: 2, hasRange: true },
+      variableCost:      { default: 1500,     decimals: 2, hasRange: true },
+      variableCostPct:   { default: 60,       decimals: 2, hasRange: true },
+      plannedVolume:     { default: 700,      decimals: 0, hasRange: true },
+      plannedRevenue:    { default: 1750000,  decimals: 0, hasRange: true },
+      revenueVcPct:      { default: 60,       decimals: 2, hasRange: true },
+      plannedTurnover:   { default: 50000000, decimals: 0, hasRange: true },
+      clientFeePct:      { default: 2,        decimals: 2, hasRange: true },
+      payDirectTotalPct: { default: 30,       decimals: 2, hasRange: true },
+      payDirectTotalRub: { default: 300000,   decimals: 0, hasRange: true },
+      payPartnerPct:     { default: 15,       decimals: 2, hasRange: false },
+      payPartnerRub:     { default: 150000,   decimals: 0, hasRange: false },
+      payRkoPct:         { default: 5,        decimals: 2, hasRange: false },
+      payRkoRub:         { default: 50000,    decimals: 0, hasRange: false },
+      payKvPct:          { default: 8,        decimals: 2, hasRange: false },
+      payKvRub:          { default: 80000,    decimals: 0, hasRange: false },
+      payOtherPct:       { default: 2,        decimals: 2, hasRange: false },
+      payOtherRub:       { default: 20000,    decimals: 0, hasRange: false },
+      targetProfit:      { default: 300000,   decimals: 0, hasRange: true },
+      taxRate:           { default: 25,       decimals: 2, hasRange: true }
+    };
+​
+    const PAY_ITEMS = [
+      { key: 'total',   pctId: 'payDirectTotalPct', rubId: 'payDirectTotalRub', labelId: 'payDirectTotalLabel', hintId: 'payDirectTotalHint', hasRange: true },
+      { key: 'partner', pctId: 'payPartnerPct',     rubId: 'payPartnerRub',     labelId: 'payPartnerLabel',     hintId: 'payPartnerHint',     hasRange: false },
+      { key: 'rko',     pctId: 'payRkoPct',         rubId: 'payRkoRub',         labelId: 'payRkoLabel',         hintId: 'payRkoHint',         hasRange: false },
+      { key: 'kv',      pctId: 'payKvPct',          rubId: 'payKvRub',          labelId: 'payKvLabel',          hintId: 'payKvHint',          hasRange: false },
+      { key: 'other',   pctId: 'payOtherPct',       rubId: 'payOtherRub',       labelId: 'payOtherLabel',       hintId: 'payOtherHint',       hasRange: false }
+    ];
+​
+    const DEFAULT_DEAL_TIERS = [
+      { name: 'Сложные / срочные', feePct: '5,55', turnover: '5 000 000' },
+      { name: 'Средний бизнес',    feePct: '2',    turnover: '25 000 000' },
+      { name: 'Крупные клиенты',   feePct: '0,5',  turnover: '10 000 000' }
+    ];
+​
+    // Условные рыночные лимиты, которые используются только при автоматическом подборе портфеля
+    const AUTO_TIER_CAPS = [5000000, 25000000, Infinity];
+​
+    const fieldIds = Object.keys(FIELD_CONFIG);
+    const inputs = {};
+    const ranges = {};
+​
+    // Состояние переключателей режимов
+    let calcMode = 'units';          // 'units' | 'revenue' | 'payments'
+    let vcUnitMode = 'rub';          // 'rub' | 'pct'
+    let payDirectMode = 'summary';   // 'summary' | 'detailed'
+    let payItemUnits = { total: 'pct', partner: 'pct', rko: 'pct', kv: 'pct', other: 'pct' };
+    let mixGoalMode = 'bep';         // 'bep' | 'target'
+    let mixAutoMode = true;          // true — автоподбор оборотов; false — ручные значения пользователя
+    let unitsSensTab = 'price';      // 'price' | 'vc' | 'fixed'
+    let revSensTab = 'vcPct';        // 'vcPct' | 'fixed'
+    let dealTiers = DEFAULT_DEAL_TIERS.map(t => ({ ...t }));
+    let lastChartState = null;       // Геометрия и формулы последнего графика для интерактивной подсказки
+    let lastMixContext = null;       // Последние параметры для кнопки «Докрутить / Уменьшить»
+​
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const iconSun = document.getElementById('iconSun');
+    const iconMoon = document.getElementById('iconMoon');
+    const themeLabel = document.getElementById('themeLabel');
+    const resetBtn = document.getElementById('resetBtn');
+    const taxPresetBtns = Array.from(document.querySelectorAll('.tax-preset'));
+​
+    const modeUnitsBtn = document.getElementById('modeUnitsBtn');
+    const modeRevenueBtn = document.getElementById('modeRevenueBtn');
+    const modePaymentsBtn = document.getElementById('modePaymentsBtn');
+    const unitInputsGroup = document.getElementById('unitInputsGroup');
+    const revenueInputsGroup = document.getElementById('revenueInputsGroup');
+    const paymentsInputsGroup = document.getElementById('paymentsInputsGroup');
+​
+    const vcModeRubBtn = document.getElementById('vcModeRubBtn');
+    const vcModePctBtn = document.getElementById('vcModePctBtn');
+    const vcUnitLabel = document.getElementById('vcUnitLabel');
+    const vcUnitHint = document.getElementById('vcUnitHint');
+​
+    const payDirectSummaryBtn = document.getElementById('payDirectSummaryBtn');
+    const payDirectDetailedBtn = document.getElementById('payDirectDetailedBtn');
+    const payDirectActiveNote = document.getElementById('payDirectActiveNote');
+    const payDirectSummaryBox = document.getElementById('payDirectSummaryBox');
+    const payDirectDetailedBox = document.getElementById('payDirectDetailedBox');
+    const payUnitBtns = Array.from(document.querySelectorAll('.pay-unit-btn'));
+    const clientFeeHint = document.getElementById('clientFeeHint');
+    const payDetailedSummaryText = document.getElementById('payDetailedSummaryText');
+    const legendRevText = document.getElementById('legendRevText');
+​
+    const sensitivitySection = document.getElementById('sensitivitySection');
+    const sensCaption = document.getElementById('sensCaption');
+    const sensTabs = document.getElementById('sensTabs');
+    const sensHead = document.getElementById('sensHead');
+    const sensBody = document.getElementById('sensBody');
+​
+    const payRateMatrixSection = document.getElementById('payRateMatrixSection');
+    const payRateMatrixCaption = document.getElementById('payRateMatrixCaption');
+    const payRateMatrixBody = document.getElementById('payRateMatrixBody');
+    const payDealMixSection = document.getElementById('payDealMixSection');
+    const mixGoalBepBtn = document.getElementById('mixGoalBepBtn');
+    const mixGoalTargetBtn = document.getElementById('mixGoalTargetBtn');
+    const mixModeBadge = document.getElementById('mixModeBadge');
+    const mixAutoFillBtn = document.getElementById('mixAutoFillBtn');
+    const mixTiersList = document.getElementById('mixTiersList');
+    const mixResultBox = document.getElementById('mixResultBox');
+    const chartTooltip = document.getElementById('chartTooltip');
+​
+    const outputs = {
+      bepRoundingCaption:  document.getElementById('bepRoundingCaption'),
+      bepEbitdaMain:       document.getElementById('outBepEbitdaMain'),
+      bepEbitdaSub:        document.getElementById('outBepEbitdaSub'),
+      bepEbitMain:         document.getElementById('outBepEbitMain'),
+      bepEbitSub:          document.getElementById('outBepEbitSub'),
+      bepNetMain:          document.getElementById('outBepNetMain'),
+      bepNetSub:           document.getElementById('outBepNetSub'),
+      marginLabel:         document.getElementById('outMarginLabel'),
+      margin:              document.getElementById('outMargin'),
+      marginPct:           document.getElementById('outMarginPct'),
+      safety:              document.getElementById('outSafety'),
+      planNetProfit:       document.getElementById('outPlanNetProfit'),
+      planNetMargin:       document.getElementById('outPlanNetMargin'),
+      targetDirectBadge:   document.getElementById('outTargetDirectBadge'),
+      targetTaxBadge:      document.getElementById('outTargetTaxBadge'),
+      targetPrimaryLabel:  document.getElementById('outTargetPrimaryLabel'),
+      targetPrimaryVal:    document.getElementById('outTargetPrimaryVal'),
+      targetSecondaryLabel:document.getElementById('outTargetSecondaryLabel'),
+      targetSecondaryVal:  document.getElementById('outTargetSecondaryVal'),
+      targetEbt:           document.getElementById('outTargetEbt'),
+      targetTax:           document.getElementById('outTargetTax'),
+      targetGap:           document.getElementById('outTargetGap'),
+      pnlPlanLabel:        document.getElementById('pnlPlanLabel'),
+      pnlBody:             document.getElementById('pnlBody'),
+      whatIfCaption:       document.getElementById('whatIfCaption'),
+      whatIf:              document.getElementById('whatIfContainer')
+    };
+​
+    const errorBox = document.getElementById('errorBox');
+    const resultsWrapper = document.getElementById('resultsWrapper');
+    const chartSvg = document.getElementById('bepChart');
+​
+    // Форматтеры чисел и валюты
+    const moneyFmt = new Intl.NumberFormat('ru-RU', {
+      style: 'currency',
+      currency: 'RUB',
+      maximumFractionDigits: 0
+    });
+​
+    const moneyPreciseFmt = new Intl.NumberFormat('ru-RU', {
+      style: 'currency',
+      currency: 'RUB',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    });
+​
+    const numFmt = new Intl.NumberFormat('ru-RU', {
+      maximumFractionDigits: 0
+    });
+​
+    function formatPct(val, digits = 1) {
+      return `${val.toFixed(digits).replace('.', ',')}%`;
+    }
+​
+    function normalizeZero(val) {
+      return Math.abs(val) < 0.005 ? 0 : val;
+    }
+​
+    /**
+     * Форматирование строки ввода с пробелами между разрядами.
+     * Для целых полей (maxDecimals === 0) дробная часть после запятой/точки отбрасывается.
+     * Для дробных полей принимается до maxDecimals знаков после запятой или точки.
+     */
+    function formatInputStr(raw, maxDecimals) {
+      let cleaned = String(raw).replace(/[\s\u00A0]/g, '');
+      const isNegative = cleaned.startsWith('-');
+      if (isNegative) cleaned = cleaned.slice(1);
+​
+      const sepMatch = cleaned.match(/[.,]/);
+​
+      if (maxDecimals <= 0) {
+        const intRaw = sepMatch ? cleaned.slice(0, sepMatch.index) : cleaned;
+        const digits = intRaw.replace(/\D/g, '');
+        const formattedInt = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return (isNegative ? '-' : '') + formattedInt;
+      }
+​
+      if (sepMatch) {
+        const sepChar = sepMatch[0];
+        const intRaw = cleaned.slice(0, sepMatch.index).replace(/\D/g, '');
+        const decRaw = cleaned.slice(sepMatch.index + 1).replace(/\D/g, '').slice(0, maxDecimals);
+        const formattedInt = intRaw.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return (isNegative ? '-' : '') + formattedInt + sepChar + decRaw;
+      }
+​
+      const digits = cleaned.replace(/\D/g, '');
+      const formattedInt = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return (isNegative ? '-' : '') + formattedInt;
+    }
+​
+    /**
+     * Парсинг числа из форматированной строки с поддержкой запятой и точки.
+     */
+    function parseFormattedNumber(str, maxDecimals = 2) {
+      let cleaned = String(str).replace(/[\s\u00A0]/g, '').replace(/,/g, '.');
+      if (cleaned === '' || cleaned === '-' || cleaned === '.' || cleaned === '-.') return NaN;
+​
+      if (maxDecimals <= 0) {
+        const dotIdx = cleaned.indexOf('.');
+        if (dotIdx !== -1) cleaned = cleaned.slice(0, dotIdx);
+        if (cleaned === '' || cleaned === '-') return NaN;
+      } else {
+        const dotIdx = cleaned.indexOf('.');
+        if (dotIdx !== -1) {
+          const intPart = cleaned.slice(0, dotIdx);
+          const decPart = cleaned.slice(dotIdx + 1).replace(/\./g, '').slice(0, maxDecimals);
+          cleaned = decPart.length > 0 ? `${intPart}.${decPart}` : intPart;
+        }
+      }
+​
+      if (cleaned.startsWith('.')) cleaned = '0' + cleaned;
+      if (cleaned.startsWith('-.')) cleaned = '-0' + cleaned.slice(1);
+      if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+      return parseFloat(cleaned);
+    }
+​
+    function countNonSpace(str) {
+      return str.replace(/[\s\u00A0]/g, '').length;
+    }
+​
+    function findCaretPos(formatted, nonSpaceTarget) {
+      if (nonSpaceTarget <= 0) return 0;
+      let count = 0;
+      for (let i = 0; i < formatted.length; i++) {
+        if (!/[\s\u00A0]/.test(formatted[i])) count++;
+        if (count >= nonSpaceTarget) return i + 1;
+      }
+      return formatted.length;
+    }
+​
+    /**
+     * Сохранение текущего состояния всех полей и режимов в localStorage.
+     */
+    function saveState() {
+      try {
+        const values = {};
+        fieldIds.forEach(id => {
+          values[id] = inputs[id].value;
+        });
+        const payload = {
+          calcMode,
+          vcUnitMode,
+          payDirectMode,
+          payItemUnits,
+          mixGoalMode,
+          mixAutoMode,
+          unitsSensTab,
+          revSensTab,
+          dealTiers,
+          values
+        };
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Игнорируем ошибку, если localStorage недоступен
+      }
+    }
+​
+    /**
+     * Загрузка сохранённого состояния из localStorage (с безопасной проверкой).
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_STORAGE_KEY) || localStorage.getItem('bep_calc_state_v2');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+​
+        if (parsed.calcMode === 'units' || parsed.calcMode === 'revenue' || parsed.calcMode === 'payments') {
+          calcMode = parsed.calcMode;
+        }
+        if (parsed.vcUnitMode === 'rub' || parsed.vcUnitMode === 'pct') {
+          vcUnitMode = parsed.vcUnitMode;
+        }
+        if (parsed.payDirectMode === 'summary' || parsed.payDirectMode === 'detailed') {
+          payDirectMode = parsed.payDirectMode;
+        }
+        if (parsed.mixGoalMode === 'bep' || parsed.mixGoalMode === 'target') {
+          mixGoalMode = parsed.mixGoalMode;
+        }
+        if (typeof parsed.mixAutoMode === 'boolean') {
+          mixAutoMode = parsed.mixAutoMode;
+        }
+        if (parsed.unitsSensTab === 'price' || parsed.unitsSensTab === 'vc' || parsed.unitsSensTab === 'fixed') {
+          unitsSensTab = parsed.unitsSensTab;
+        }
+        if (parsed.revSensTab === 'vcPct' || parsed.revSensTab === 'fixed') {
+          revSensTab = parsed.revSensTab;
+        }
+        if (parsed.payItemUnits && typeof parsed.payItemUnits === 'object') {
+          PAY_ITEMS.forEach(item => {
+            const u = parsed.payItemUnits[item.key];
+            if (u === 'pct' || u === 'rub') payItemUnits[item.key] = u;
+          });
+        }
+        if (Array.isArray(parsed.dealTiers) && parsed.dealTiers.length === 3) {
+          dealTiers = parsed.dealTiers.map((t, idx) => {
+            const rawTurnover = typeof t.turnover === 'string'
+              ? t.turnover
+              : (typeof t.maxTurnover === 'string' ? t.maxTurnover : DEFAULT_DEAL_TIERS[idx].turnover);
+            return {
+              name: typeof t.name === 'string' && t.name.trim() ? t.name : DEFAULT_DEAL_TIERS[idx].name,
+              feePct: typeof t.feePct === 'string' ? formatInputStr(t.feePct, 2) : DEFAULT_DEAL_TIERS[idx].feePct,
+              turnover: formatInputStr(rawTurnover, 0)
+            };
+          });
+        }
+​
+        if (parsed.values && typeof parsed.values === 'object') {
+          fieldIds.forEach(id => {
+            if (typeof parsed.values[id] === 'string') {
+              const { decimals } = FIELD_CONFIG[id];
+              const formatted = formatInputStr(parsed.values[id], decimals);
+              inputs[id].value = formatted;
+              syncRangeFromInput(id);
+            }
+          });
+        }
+      } catch (e) {
+        // При ошибке чтения/парсинга оставляем исходные значения по умолчанию
+      }
+    }
+​
+    function syncRangeFromInput(id) {
+      if (!ranges[id]) return;
+      const { decimals } = FIELD_CONFIG[id];
+      const val = parseFormattedNumber(inputs[id].value, decimals);
+      if (!Number.isNaN(val)) {
+        const min = parseFloat(ranges[id].min);
+        const max = parseFloat(ranges[id].max);
+        ranges[id].value = Math.min(Math.max(val, min), max);
+      }
+    }
+​
+    /**
+     * Управление светлой и тёмной темой.
+     */
+    function isDarkTheme() {
+      return document.documentElement.classList.contains('dark');
+    }
+​
+    function updateThemeButtonUI() {
+      const dark = isDarkTheme();
+      iconSun.classList.toggle('hidden', !dark);
+      iconMoon.classList.toggle('hidden', dark);
+      themeLabel.textContent = dark ? 'Светлая тема' : 'Тёмная тема';
+    }
+​
+    function toggleTheme() {
+      const willBeDark = !isDarkTheme();
+      document.documentElement.classList.toggle('dark', willBeDark);
+      updateThemeButtonUI();
+      try {
+        localStorage.setItem('bep_theme', willBeDark ? 'dark' : 'light');
+      } catch (e) {
+        // Игнорируем ограничения доступа к localStorage
+      }
+      calculate();
+    }
+​
+    /**
+     * Обновление видимости полей при переключении режима калькулятора и единицы переменных.
+     */
+    function applyModeUI() {
+      const isUnits = calcMode === 'units';
+      const isRevenue = calcMode === 'revenue';
+      const isPayments = calcMode === 'payments';
+​
+      modeUnitsBtn.classList.toggle('active', isUnits);
+      modeUnitsBtn.setAttribute('aria-selected', String(isUnits));
+      modeRevenueBtn.classList.toggle('active', isRevenue);
+      modeRevenueBtn.setAttribute('aria-selected', String(isRevenue));
+      modePaymentsBtn.classList.toggle('active', isPayments);
+      modePaymentsBtn.setAttribute('aria-selected', String(isPayments));
+​
+      unitInputsGroup.classList.toggle('hidden', !isUnits);
+      revenueInputsGroup.classList.toggle('hidden', !isRevenue);
+      paymentsInputsGroup.classList.toggle('hidden', !isPayments);
+​
+      sensitivitySection.classList.toggle('hidden', isPayments);
+      payRateMatrixSection.classList.toggle('hidden', !isPayments);
+      payDealMixSection.classList.toggle('hidden', !isPayments);
+      legendRevText.textContent = isPayments ? 'Комиссионный доход' : 'Выручка';
+​
+      const isRub = vcUnitMode === 'rub';
+      vcModeRubBtn.classList.toggle('active', isRub);
+      vcModePctBtn.classList.toggle('active', !isRub);
+​
+      inputs.variableCost.classList.toggle('hidden', !isRub);
+      ranges.variableCost.classList.toggle('hidden', !isRub);
+      inputs.variableCostPct.classList.toggle('hidden', isRub);
+      ranges.variableCostPct.classList.toggle('hidden', isRub);
+      vcUnitLabel.setAttribute('for', isRub ? 'variableCost' : 'variableCostPct');
+​
+      // Режим прямых издержек в «Платежи / %»
+      const isPaySummary = payDirectMode === 'summary';
+      payDirectSummaryBtn.classList.toggle('active', isPaySummary);
+      payDirectSummaryBtn.setAttribute('aria-checked', String(isPaySummary));
+      payDirectDetailedBtn.classList.toggle('active', !isPaySummary);
+      payDirectDetailedBtn.setAttribute('aria-checked', String(!isPaySummary));
+      payDirectSummaryBox.classList.toggle('hidden', !isPaySummary);
+      payDirectDetailedBox.classList.toggle('hidden', isPaySummary);
+      outputs.targetDirectBadge.classList.toggle('hidden', !isPayments);
+​
+      // Единицы (% / ₽) для каждого поля прямых издержек
+      PAY_ITEMS.forEach(item => {
+        const isPct = payItemUnits[item.key] === 'pct';
+        inputs[item.pctId].classList.toggle('hidden', !isPct);
+        inputs[item.rubId].classList.toggle('hidden', isPct);
+        if (item.hasRange) {
+          ranges[item.pctId].classList.toggle('hidden', !isPct);
+          ranges[item.rubId].classList.toggle('hidden', isPct);
+        }
+        const lbl = document.getElementById(item.labelId);
+        if (lbl) lbl.setAttribute('for', isPct ? item.pctId : item.rubId);
+      });
+​
+      payUnitBtns.forEach(btn => {
+        const key = btn.dataset.payItem;
+        const unit = btn.dataset.unit;
+        btn.classList.toggle('active', payItemUnits[key] === unit);
+      });
+​
+      // Переключатель цели для оптимального микса
+      mixGoalBepBtn.classList.toggle('active', mixGoalMode === 'bep');
+      mixGoalBepBtn.setAttribute('aria-selected', String(mixGoalMode === 'bep'));
+      mixGoalTargetBtn.classList.toggle('active', mixGoalMode === 'target');
+      mixGoalTargetBtn.setAttribute('aria-selected', String(mixGoalMode === 'target'));
+    }
+​
+    function updateTaxPresetHighlight(currentTax) {
+      taxPresetBtns.forEach(btn => {
+        const presetVal = parseFloat(btn.dataset.tax);
+        const isActive = !Number.isNaN(currentTax) && Math.abs(presetVal - currentTax) < 0.001;
+        btn.classList.toggle('is-active', isActive);
+      });
+    }
+​
+    /**
+     * Двусторонняя синхронизация текстового поля и ползунка.
+     */
+    function syncPair(id) {
+      const textInput = document.getElementById(id);
+      const { decimals, hasRange } = FIELD_CONFIG[id];
+      const rangeInput = hasRange ? document.getElementById(`${id}Range`) : null;
+​
+      inputs[id] = textInput;
+      if (rangeInput) ranges[id] = rangeInput;
+​
+      if (rangeInput) {
+        rangeInput.addEventListener('input', () => {
+          textInput.value = formatInputStr(rangeInput.value, decimals);
+          saveState();
+          calculate();
+        });
+      }
+​
+      textInput.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && textInput.selectionStart === textInput.selectionEnd) {
+          const pos = textInput.selectionStart;
+          if (pos > 0 && /[\s\u00A0]/.test(textInput.value[pos - 1])) {
+            try {
+              textInput.setSelectionRange(pos - 1, pos - 1);
+            } catch (err) {
+              // Игнорируем
+            }
+          }
+        }
+      });
+​
+      textInput.addEventListener('input', () => {
+        const raw = textInput.value;
+        const caret = textInput.selectionStart ?? raw.length;
+        const sigBefore = countNonSpace(raw.slice(0, caret));
+        const formatted = formatInputStr(raw, decimals);
+​
+        if (formatted !== raw) {
+          textInput.value = formatted;
+          const nextPos = findCaretPos(formatted, sigBefore);
+          try {
+            textInput.setSelectionRange(nextPos, nextPos);
+          } catch (err) {
+            // Игнорируем
+          }
+        }
+​
+        syncRangeFromInput(id);
+        saveState();
+        calculate();
+      });
+    }
+​
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.remove('hidden');
+      resultsWrapper.classList.add('hidden');
+    }
+​
+    function setSemanticColor(el, val) {
+      el.classList.remove('text-positive', 'text-negative', 'text-neutral');
+      if (val > 0) el.classList.add('text-positive');
+      else if (val < 0) el.classList.add('text-negative');
+      else el.classList.add('text-neutral');
+    }
+​
+    function formatShortMoney(val) {
+      if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1).replace('.', ',')} млрд`;
+      if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1).replace('.', ',')} млн`;
+      if (val >= 1_000) return `${Math.round(val / 1_000)} тыс.`;
+      return `${Math.round(val)}`;
+    }
+​
+    /**
+     * Отрисовка SVG-графика для всех трёх режимов.
+     */
+    function drawChart(params) {
+      const dark = isDarkTheme();
+      const c = dark ? {
+        grid:      '#334155',
+        axisText:  '#94a3b8',
+        fixedLine: '#64748b',
+        costLine:  '#f87171',
+        revLine:   '#60a5fa',
+        lossFill:  'rgba(248, 113, 113, 0.14)',
+        profitFill:'rgba(52, 211, 153, 0.16)',
+        ebitdaDot: '#fbbf24',
+        ebitDot:   '#a78bfa',
+        netDot:    '#f8fafc',
+        netStroke: '#0f172a',
+        planLine:  '#34d399',
+        dotStroke: '#0f172a'
+      } : {
+        grid:      '#e2e8f0',
+        axisText:  '#64748b',
+        fixedLine: '#94a3b8',
+        costLine:  '#dc2626',
+        revLine:   '#2563eb',
+        lossFill:  'rgba(220, 38, 38, 0.08)',
+        profitFill:'rgba(16, 185, 129, 0.12)',
+        ebitdaDot: '#d97706',
+        ebitDot:   '#7c3aed',
+        netDot:    '#0f172a',
+        netStroke: '#ffffff',
+        planLine:  '#059669',
+        dotStroke: '#ffffff'
+      };
+​
+      const W = 600;
+      const H = 310;
+      const pad = { top: 22, right: 24, bottom: 38, left: 72 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+​
+      const {
+        mode,
+        totalFixed,
+        revPerX,      // В режиме штук = price, в режиме выручки = 1, в платежах = clientFeeRate
+        vcPerX,       // В режиме штук = vc, в режиме выручки = vcRate, в платежах = directCostPerTurnover
+        exactBepEbitdaX,
+        exactBepEbitX,
+        exactBepNetX,
+        plannedX,
+        targetX
+      } = params;
+​
+      const minXBase = mode === 'units' ? 10 : 10000;
+      const maxX = Math.max(exactBepNetX, plannedX, targetX, minXBase) * 1.2;
+      const maxRev = maxX * revPerX;
+      const maxCost = totalFixed + maxX * vcPerX;
+      const maxMoney = Math.max(maxRev, maxCost, 100) * 1.1;
+​
+      const toX = xVal => pad.left + (xVal / maxX) * plotW;
+      const toY = money => pad.top + plotH - (money / maxMoney) * plotH;
+​
+      const bepNetY = exactBepNetX * revPerX;
+​
+      let gridHtml = '';
+      const ySteps = 4;
+      for (let i = 0; i <= ySteps; i++) {
+        const val = (maxMoney / ySteps) * i;
+        const y = toY(val);
+        gridHtml += `
+          <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="${c.grid}" stroke-width="1" />
+          <text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" font-size="11" fill="${c.axisText}">${formatShortMoney(val)}</text>
+        `;
+      }
+​
+      const xSteps = 4;
+      for (let i = 0; i <= xSteps; i++) {
+        const xVal = (maxX / xSteps) * i;
+        const x = toX(xVal);
+        const xLabel = mode === 'units'
+          ? `${numFmt.format(Math.round(xVal))} шт.`
+          : formatShortMoney(xVal);
+        gridHtml += `
+          <text x="${x}" y="${H - 13}" text-anchor="middle" font-size="11" fill="${c.axisText}">${xLabel}</text>
+        `;
+      }
+​
+      const lossZone = `
+        <polygon
+          points="${toX(0)},${toY(0)} ${toX(0)},${toY(totalFixed)} ${toX(exactBepNetX)},${toY(bepNetY)}"
+          fill="${c.lossFill}"
+        />
+      `;
+​
+      const profitZone = `
+        <polygon
+          points="${toX(exactBepNetX)},${toY(bepNetY)} ${toX(maxX)},${toY(maxRev)} ${toX(maxX)},${toY(maxCost)}"
+          fill="${c.profitFill}"
+        />
+      `;
+​
+      let planHtml = '';
+      if (plannedX > 0) {
+        const planPxX = toX(plannedX);
+        const planPxY = toY(plannedX * revPerX);
+        planHtml = `
+          <line x1="${planPxX}" y1="${pad.top}" x2="${planPxX}" y2="${pad.top + plotH}" stroke="${c.planLine}" stroke-width="1.5" stroke-dasharray="4 4" />
+          <circle cx="${planPxX}" cy="${planPxY}" r="4.5" fill="${c.planLine}" stroke="${c.dotStroke}" stroke-width="1.5" />
+        `;
+      }
+​
+      const eps = maxX * 0.005;
+      let stepMarkersHtml = '';
+      if (exactBepEbitdaX < exactBepNetX - eps) {
+        const x1 = toX(exactBepEbitdaX);
+        const y1 = toY(exactBepEbitdaX * revPerX);
+        stepMarkersHtml += `
+          <line x1="${x1}" y1="${y1}" x2="${x1}" y2="${pad.top + plotH}" stroke="${c.ebitdaDot}" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.8" />
+          <circle cx="${x1}" cy="${y1}" r="4.5" fill="${c.ebitdaDot}" stroke="${c.dotStroke}" stroke-width="1.5" />
+        `;
+      }
+​
+      if (exactBepEbitX < exactBepNetX - eps && Math.abs(exactBepEbitX - exactBepEbitdaX) > eps) {
+        const x2 = toX(exactBepEbitX);
+        const y2 = toY(exactBepEbitX * revPerX);
+        stepMarkersHtml += `
+          <line x1="${x2}" y1="${y2}" x2="${x2}" y2="${pad.top + plotH}" stroke="${c.ebitDot}" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.8" />
+          <circle cx="${x2}" cy="${y2}" r="4.5" fill="${c.ebitDot}" stroke="${c.dotStroke}" stroke-width="1.5" />
+        `;
+      }
+​
+      chartSvg.innerHTML = `
+        ${gridHtml}
+        ${lossZone}
+        ${profitZone}
+        <line x1="${toX(0)}" y1="${toY(totalFixed)}" x2="${toX(maxX)}" y2="${toY(totalFixed)}" stroke="${c.fixedLine}" stroke-width="1.5" stroke-dasharray="5 4" />
+        <line x1="${toX(0)}" y1="${toY(totalFixed)}" x2="${toX(maxX)}" y2="${toY(maxCost)}" stroke="${c.costLine}" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="${toX(0)}" y1="${toY(0)}" x2="${toX(maxX)}" y2="${toY(maxRev)}" stroke="${c.revLine}" stroke-width="2.5" stroke-linecap="round" />
+        ${planHtml}
+        ${stepMarkersHtml}
+        <line x1="${toX(exactBepNetX)}" y1="${toY(bepNetY)}" x2="${toX(exactBepNetX)}" y2="${pad.top + plotH}" stroke="${c.netDot}" stroke-width="1.25" stroke-dasharray="3 3" opacity="0.8" />
+        <circle cx="${toX(exactBepNetX)}" cy="${toY(bepNetY)}" r="5.5" fill="${c.netDot}" stroke="${c.netStroke}" stroke-width="2" />
+        <g id="chartHoverGroup" style="display: none; pointer-events: none;">
+          <line id="chartHoverLine" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="${c.axisText}" stroke-width="1.2" stroke-dasharray="3 3" />
+          <circle id="chartHoverRevDot" cx="0" cy="0" r="4.5" fill="${c.revLine}" stroke="${c.dotStroke}" stroke-width="1.5" />
+          <circle id="chartHoverCostDot" cx="0" cy="0" r="4.5" fill="${c.costLine}" stroke="${c.dotStroke}" stroke-width="1.5" />
+        </g>
+      `;
+​
+      lastChartState = {
+        W, H, pad, plotW, plotH,
+        maxX, maxMoney,
+        mode,
+        calcMode,
+        totalFixed,
+        revPerX,
+        vcPerX
+      };
+      hideChartHover();
+    }
+​
+    /**
+     * Скрытие интерактивной подсказки на графике.
+     */
+    function hideChartHover() {
+      const hoverGroup = document.getElementById('chartHoverGroup');
+      if (hoverGroup) hoverGroup.style.display = 'none';
+      chartTooltip.classList.add('hidden');
+    }
+​
+    /**
+     * Обновление вертикальной направляющей и всплывающей карточки при наведении/касании на график.
+     */
+    function updateChartHover(clientX) {
+      if (!lastChartState) return;
+      const hoverGroup = document.getElementById('chartHoverGroup');
+      const hoverLine = document.getElementById('chartHoverLine');
+      const revDot = document.getElementById('chartHoverRevDot');
+      const costDot = document.getElementById('chartHoverCostDot');
+      if (!hoverGroup || !hoverLine || !revDot || !costDot) return;
+​
+      const rect = chartSvg.getBoundingClientRect();
+      if (rect.width <= 0) return;
+​
+      const { W, pad, plotW, plotH, maxX, maxMoney, mode, calcMode: activeMode, totalFixed, revPerX, vcPerX } = lastChartState;
+      const svgX = ((clientX - rect.left) / rect.width) * W;
+      const clampedSvgX = Math.min(Math.max(svgX, pad.left), W - pad.right);
+      const ratio = (clampedSvgX - pad.left) / plotW;
+      const xVal = mode === 'units' ? Math.round(ratio * maxX) : ratio * maxX;
+​
+      const revVal = xVal * revPerX;
+      const costVal = totalFixed + xVal * vcPerX;
+      const ebtVal = normalizeZero(revVal - costVal);
+​
+      const toX = v => pad.left + (v / maxX) * plotW;
+      const toY = m => pad.top + plotH - (m / maxMoney) * plotH;
+​
+      const pxX = toX(xVal);
+      const revY = Math.min(Math.max(toY(revVal), pad.top), pad.top + plotH);
+      const costY = Math.min(Math.max(toY(costVal), pad.top), pad.top + plotH);
+​
+      hoverLine.setAttribute('x1', pxX);
+      hoverLine.setAttribute('x2', pxX);
+      revDot.setAttribute('cx', pxX);
+      revDot.setAttribute('cy', revY);
+      costDot.setAttribute('cx', pxX);
+      costDot.setAttribute('cy', costY);
+      hoverGroup.style.display = 'block';
+​
+      const xTitle = activeMode === 'units'
+        ? `Объём: ${numFmt.format(xVal)} шт.`
+        : (activeMode === 'payments' ? `Оборот: ${moneyFmt.format(xVal)}` : `Выручка: ${moneyFmt.format(xVal)}`);
+      const revLabel = activeMode === 'payments' ? 'Комиссионный доход' : 'Выручка';
+      const ebtLabel = ebtVal >= 0 ? 'Прибыль до налога' : 'Убыток до налога';
+      const ebtCls = ebtVal > 0 ? 'text-positive' : (ebtVal < 0 ? 'text-negative' : 'text-neutral');
+​
+      chartTooltip.innerHTML = `
+        <div class="chart-tooltip-title tabular-nums">${xTitle}</div>
+        <div class="chart-tooltip-row tabular-nums"><span>${revLabel}</span><strong>${moneyFmt.format(revVal)}</strong></div>
+        <div class="chart-tooltip-row tabular-nums"><span>Полные расходы</span><strong>${moneyFmt.format(costVal)}</strong></div>
+        <div class="chart-tooltip-row chart-tooltip-ebt tabular-nums"><span>${ebtLabel}</span><strong class="${ebtCls}">${moneyFmt.format(ebtVal)}</strong></div>
+      `;
+      chartTooltip.classList.remove('hidden');
+​
+      // Позиционируем карточку так, чтобы она гарантированно помещалась внутри рамки графика даже на телефоне
+      const frameRect = chartSvg.parentElement.getBoundingClientRect();
+      const cursorPx = (pxX / W) * frameRect.width;
+      const tipW = chartTooltip.offsetWidth || 180;
+      const margin = 12;
+      let leftPx = cursorPx + margin;
+      if (leftPx + tipW > frameRect.width - 8) {
+        leftPx = cursorPx - tipW - margin;
+      }
+      leftPx = Math.max(8, Math.min(leftPx, Math.max(8, frameRect.width - tipW - 8)));
+      chartTooltip.style.left = `${leftPx}px`;
+      chartTooltip.style.top = '10px';
+    }
+​
+    /**
+     * Автоматический подбор оборотов по группам (сначала самые маржинальные в пределах условных лимитов).
+     */
+    function computeAutoDealTurnovers(requiredMargin, netFeeRetention) {
+      const parsed = dealTiers.map((t, idx) => ({
+        idx,
+        feePct: parseFormattedNumber(t.feePct, 2),
+        cap: AUTO_TIER_CAPS[idx] ?? Infinity
+      }));
+​
+      const validSorted = parsed
+        .filter(t => !Number.isNaN(t.feePct) && t.feePct > 0)
+        .sort((a, b) => b.feePct - a.feePct);
+​
+      let remaining = Math.max(0, requiredMargin);
+      const result = [0, 0, 0];
+​
+      validSorted.forEach((tier, orderIdx) => {
+        const spread = (tier.feePct / 100) * netFeeRetention;
+        if (remaining <= 0 || spread <= 0) {
+          result[tier.idx] = 0;
+          return;
+        }
+        const effectiveCap = orderIdx === validSorted.length - 1 ? Infinity : tier.cap;
+        const maxMargin = effectiveCap === Infinity ? Infinity : effectiveCap * spread;
+​
+        if (maxMargin >= remaining) {
+          result[tier.idx] = Math.ceil(remaining / spread);
+          remaining = 0;
+        } else {
+          result[tier.idx] = effectiveCap;
+          remaining -= maxMargin;
+        }
+      });
+​
+      return result;
+    }
+​
+    /**
+     * Синхронизация значений полей и ползунков портфеля из массива dealTiers без потери фокуса.
+     */
+    function syncMixTierInputsFromState() {
+      dealTiers.forEach((tier, idx) => {
+        const feeEl = document.getElementById(`mixFee${idx}`);
+        const feeRange = document.getElementById(`mixFeeRange${idx}`);
+        const turnEl = document.getElementById(`mixTurn${idx}`);
+        const turnRange = document.getElementById(`mixTurnRange${idx}`);
+​
+        if (feeEl && document.activeElement !== feeEl) {
+          feeEl.value = tier.feePct;
+        }
+        if (feeRange) {
+          const fVal = parseFormattedNumber(tier.feePct, 2);
+          if (!Number.isNaN(fVal)) {
+            feeRange.value = Math.min(Math.max(fVal, parseFloat(feeRange.min)), parseFloat(feeRange.max));
+          }
+        }
+        if (turnEl && document.activeElement !== turnEl) {
+          turnEl.value = tier.turnover;
+        }
+        if (turnRange) {
+          const tVal = parseFormattedNumber(tier.turnover, 0);
+          if (!Number.isNaN(tVal)) {
+            turnRange.value = Math.min(Math.max(tVal, parseFloat(turnRange.min)), parseFloat(turnRange.max));
+          }
+        }
+      });
+    }
+​
+    /**
+     * Инициализация редактируемых карточек групп сделок с ползунками и кнопкой «Докрутить / Уменьшить».
+     */
+    function renderMixTierInputs() {
+      mixTiersList.innerHTML = dealTiers.map((tier, idx) => {
+        const feeNum = parseFormattedNumber(tier.feePct, 2);
+        const turnNum = parseFormattedNumber(tier.turnover, 0);
+        const safeFee = Number.isNaN(feeNum) ? 1 : Math.min(Math.max(feeNum, 0.1), 8);
+        const safeTurn = Number.isNaN(turnNum) ? 0 : Math.min(Math.max(turnNum, 0), 200000000);
+        return `
+          <div class="mix-tier-card">
+            <div class="mix-tier-top">
+              <input type="text" id="mixName${idx}" data-mix-idx="${idx}" data-mix-field="name" value="${tier.name.replace(/"/g, '&quot;')}" aria-label="Название группы сделок" class="mix-text-input">
+              <button type="button" id="mixAdjustBtn${idx}" data-mix-adjust="${idx}" class="btn-adjust-tier">Докрутить до ТБ</button>
+            </div>
+            <div class="mix-tier-controls">
+              <div class="mix-control-box">
+                <div class="mix-control-head">
+                  <label class="mix-col-label" for="mixFee${idx}">Комиссия, %</label>
+                  <input type="text" inputmode="decimal" id="mixFee${idx}" data-mix-idx="${idx}" data-mix-field="feePct" value="${tier.feePct}" autocomplete="off" class="mix-num-input is-fee tabular-nums">
+                </div>
+                <input type="range" id="mixFeeRange${idx}" data-mix-range-idx="${idx}" data-mix-range-field="feePct" value="${safeFee}" min="0.1" max="8" step="0.05" class="range-input accent-blue">
+              </div>
+              <div class="mix-control-box">
+                <div class="mix-control-head">
+                  <label class="mix-col-label" for="mixTurn${idx}">Оборот, ₽/мес</label>
+                  <input type="text" inputmode="numeric" id="mixTurn${idx}" data-mix-idx="${idx}" data-mix-field="turnover" value="${tier.turnover}" autocomplete="off" class="mix-num-input tabular-nums">
+                </div>
+                <input type="range" id="mixTurnRange${idx}" data-mix-range-idx="${idx}" data-mix-range-field="turnover" value="${safeTurn}" min="0" max="200000000" step="1000000" class="range-input accent-emerald">
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+​
+      mixTiersList.querySelectorAll('input[type="text"]').forEach(el => {
+        el.addEventListener('input', () => {
+          const idx = parseInt(el.dataset.mixIdx, 10);
+          const field = el.dataset.mixField;
+          if (field === 'name') {
+            dealTiers[idx].name = el.value;
+          } else {
+            const maxDec = field === 'feePct' ? 2 : 0;
+            const raw = el.value;
+            const caret = el.selectionStart ?? raw.length;
+            const sigBefore = countNonSpace(raw.slice(0, caret));
+            const formatted = formatInputStr(raw, maxDec);
+            if (formatted !== raw) {
+              el.value = formatted;
+              const nextPos = findCaretPos(formatted, sigBefore);
+              try { el.setSelectionRange(nextPos, nextPos); } catch (e) {}
+            }
+            dealTiers[idx][field] = el.value;
+            if (field === 'turnover') {
+              mixAutoMode = false;
+            }
+            const rangeEl = document.getElementById(field === 'feePct' ? `mixFeeRange${idx}` : `mixTurnRange${idx}`);
+            const parsedVal = parseFormattedNumber(el.value, maxDec);
+            if (rangeEl && !Number.isNaN(parsedVal)) {
+              rangeEl.value = Math.min(Math.max(parsedVal, parseFloat(rangeEl.min)), parseFloat(rangeEl.max));
+            }
+          }
+          saveState();
+          calculate();
+        });
+      });
+​
+      mixTiersList.querySelectorAll('input[type="range"]').forEach(rangeEl => {
+        rangeEl.addEventListener('input', () => {
+          const idx = parseInt(rangeEl.dataset.mixRangeIdx, 10);
+          const field = rangeEl.dataset.mixRangeField;
+          const maxDec = field === 'feePct' ? 2 : 0;
+          const formatted = formatInputStr(String(rangeEl.value).replace('.', ','), maxDec);
+          dealTiers[idx][field] = formatted;
+          if (field === 'turnover') {
+            mixAutoMode = false;
+          }
+          const textEl = document.getElementById(field === 'feePct' ? `mixFee${idx}` : `mixTurn${idx}`);
+          if (textEl) textEl.value = formatted;
+          saveState();
+          calculate();
+        });
+      });
+​
+      mixTiersList.querySelectorAll('.btn-adjust-tier').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!lastMixContext) return;
+          const targetIdx = parseInt(btn.dataset.mixAdjust, 10);
+          const { requiredMargin, netFeeRetention } = lastMixContext;
+​
+          const parsed = dealTiers.map((t, i) => ({
+            i,
+            feePct: parseFormattedNumber(t.feePct, 2),
+            turnover: parseFormattedNumber(t.turnover, 0)
+          }));
+​
+          const target = parsed[targetIdx];
+          if (!target || Number.isNaN(target.feePct) || target.feePct <= 0) return;
+​
+          const otherMargin = parsed.reduce((acc, item) => {
+            if (item.i === targetIdx) return acc;
+            const f = Number.isNaN(item.feePct) || item.feePct < 0 ? 0 : item.feePct;
+            const v = Number.isNaN(item.turnover) || item.turnover < 0 ? 0 : item.turnover;
+            return acc + v * (f / 100) * netFeeRetention;
+          }, 0);
+​
+          const neededForThis = requiredMargin - otherMargin;
+          const spread = (target.feePct / 100) * netFeeRetention;
+          const newTurnover = neededForThis <= 0 ? 0 : Math.ceil(neededForThis / spread);
+​
+          mixAutoMode = false;
+          dealTiers[targetIdx].turnover = formatInputStr(newTurnover, 0);
+          syncMixTierInputsFromState();
+          saveState();
+          calculate();
+        });
+      });
+    }
+​
+    /**
+     * Расчёт портфеля сделок, обновление вкладок с суммами маржи и кнопок «Докрутить / Уменьшить».
+     */
+    function renderOptimalDealMix({ totalFixed, neededGrossMargin, netFeeRetention }) {
+      mixGoalBepBtn.textContent = `Для ТБ · ${formatShortMoney(totalFixed)}`;
+      mixGoalTargetBtn.textContent = `Под цель · ${formatShortMoney(neededGrossMargin)}`;
+​
+      const requiredMargin = mixGoalMode === 'bep' ? totalFixed : neededGrossMargin;
+      const goalShort = mixGoalMode === 'bep' ? 'ТБ' : 'цели';
+      const goalTitle = mixGoalMode === 'bep' ? 'для выхода в ноль (ТБ)' : 'для целевой прибыли';
+​
+      lastMixContext = { requiredMargin, netFeeRetention };
+​
+      if (mixAutoMode) {
+        const autoTurnovers = computeAutoDealTurnovers(requiredMargin, netFeeRetention);
+        dealTiers.forEach((tier, idx) => {
+          tier.turnover = formatInputStr(autoTurnovers[idx], 0);
+        });
+        syncMixTierInputsFromState();
+      }
+​
+      mixModeBadge.textContent = mixAutoMode ? 'Автоподбор активен' : 'Ручные значения';
+      mixModeBadge.classList.toggle('is-manual', !mixAutoMode);
+​
+      const parsedTiers = dealTiers.map((t, idx) => {
+        const feePct = parseFormattedNumber(t.feePct, 2);
+        const turnover = parseFormattedNumber(t.turnover, 0);
+        const validFee = !Number.isNaN(feePct) && feePct > 0 ? feePct : 0;
+        const validTurn = !Number.isNaN(turnover) && turnover > 0 ? turnover : 0;
+        const spread = (validFee / 100) * netFeeRetention;
+        const marginRub = validTurn * spread;
+        return {
+          idx,
+          name: t.name.trim() || `Группа ${idx + 1}`,
+          feePct: validFee,
+          turnover: validTurn,
+          spread,
+          marginRub
+        };
+      });
+​
+      const totalTurnover = parsedTiers.reduce((s, t) => s + t.turnover, 0);
+      const totalMarginRub = parsedTiers.reduce((s, t) => s + t.marginRub, 0);
+      const weightedFeeSum = parsedTiers.reduce((s, t) => s + t.turnover * t.feePct, 0);
+      const avgFeePct = totalTurnover > 0 ? weightedFeeSum / totalTurnover : 0;
+​
+      parsedTiers.forEach(tier => {
+        const btn = document.getElementById(`mixAdjustBtn${tier.idx}`);
+        if (!btn) return;
+        btn.classList.remove('is-decrease');
+​
+        if (tier.spread <= 0) {
+          btn.disabled = true;
+          btn.textContent = 'Укажите %';
+          return;
+        }
+​
+        const otherMargin = totalMarginRub - tier.marginRub;
+        const neededForThis = requiredMargin - otherMargin;
+        const idealTurnover = neededForThis <= 0 ? 0 : Math.ceil(neededForThis / tier.spread);
+        const diffTurn = idealTurnover - tier.turnover;
+​
+        if (Math.abs(diffTurn) <= 1) {
+          btn.disabled = true;
+          btn.textContent = neededForThis <= 0 && tier.turnover === 0 ? 'Уже 0 ₽' : `Ровно на ${goalShort}`;
+        } else if (diffTurn > 0) {
+          btn.disabled = false;
+          btn.textContent = `Докрутить до ${goalShort}`;
+        } else {
+          btn.disabled = false;
+          btn.classList.add('is-decrease');
+          btn.textContent = idealTurnover === 0 ? 'Уменьшить до 0 ₽' : `Уменьшить до ${goalShort}`;
+        }
+      });
+​
+      const marginDiff = totalMarginRub - requiredMargin;
+      let statusHtml = '';
+      if (marginDiff < -1) {
+        statusHtml = `<div class="mix-warn">До ${goalShort} не хватает ${moneyFmt.format(Math.ceil(Math.abs(marginDiff)))} чистой маржи. Нажмите «Докрутить до ${goalShort}» у нужного вида сделок или сдвиньте ползунки.</div>`;
+      } else if (marginDiff > 1) {
+        statusHtml = `<div class="mix-status-ok">Портфель покрывает цель с запасом +${moneyFmt.format(Math.floor(marginDiff))} чистой маржи. Можно нажать «Уменьшить до ${goalShort}» у любой строки, чтобы увидеть минимальный порог.</div>`;
+      } else {
+        statusHtml = `<div class="mix-status-ok">Портфель настроен ровно ${goalTitle} (требуемая чистая маржа: ${moneyFmt.format(Math.ceil(requiredMargin))}).</div>`;
+      }
+​
+      const barsHtml = parsedTiers.map(a => {
+        const share = totalTurnover > 0 ? (a.turnover / totalTurnover) * 100 : 0;
+        return `
+          <div class="mix-bar-item">
+            <div class="mix-bar-top tabular-nums">
+              <span><strong>${a.name}</strong> (${formatPct(a.feePct, 2)})</span>
+              <span>${moneyFmt.format(a.turnover)} · доля ${formatPct(share)} · маржа ${moneyFmt.format(Math.round(a.marginRub))}</span>
+            </div>
+            <div class="mix-bar-track">
+              <div class="mix-bar-fill" style="width: ${share.toFixed(1)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+​
+      const applyBtnHtml = avgFeePct > 0
+        ? `<button type="button" id="applyMixRateBtn" class="btn-apply-rate">Применить ставку ${formatPct(avgFeePct, 2)}</button>`
+        : '';
+​
+      mixResultBox.innerHTML = `
+        <div class="mix-result-header">
+          <span class="card-caption">Итог портфеля ${goalTitle}</span>
+          ${applyBtnHtml}
+        </div>
+        <div class="mix-kpi-row">
+          <div class="mix-kpi">
+            <span class="mix-kpi-label">Общий оборот портфеля</span>
+            <strong class="mix-kpi-val tabular-nums">${moneyFmt.format(totalTurnover)}</strong>
+          </div>
+          <div class="mix-kpi">
+            <span class="mix-kpi-label">Средневзвеш. комиссия</span>
+            <strong class="mix-kpi-val tabular-nums">${formatPct(avgFeePct, 2)}</strong>
+          </div>
+          <div class="mix-kpi">
+            <span class="mix-kpi-label">Чистая маржа / нужно</span>
+            <strong class="mix-kpi-val tabular-nums">${moneyFmt.format(Math.round(totalMarginRub))} / ${moneyFmt.format(Math.ceil(requiredMargin))}</strong>
+          </div>
+        </div>
+        <div class="mix-bar-list">${barsHtml}</div>
+        ${statusHtml}
+      `;
+​
+      const applyBtn = document.getElementById('applyMixRateBtn');
+      if (applyBtn) {
+        applyBtn.addEventListener('click', () => {
+          const rounded = Math.round(avgFeePct * 100) / 100;
+          inputs.clientFeePct.value = formatInputStr(String(rounded).replace('.', ','), 2);
+          syncRangeFromInput('clientFeePct');
+          saveState();
+          calculate();
+        });
+      }
+    }
+​
+    function renderWhatIfCards(scenarios, mode) {
+      const maxDiff = Math.max(...scenarios.map(s => (s.active ? s.diff : 0)));
+​
+      outputs.whatIf.innerHTML = scenarios.map(s => {
+        const isBest = s.active && maxDiff > 0 && s.diff === maxDiff;
+        const badgeHtml = isBest ? `<span class="whatif-badge">Сильнейший рычаг</span>` : '';
+​
+        const fmtDiff = mode === 'units'
+          ? `−${numFmt.format(s.diff)} шт.`
+          : `−${moneyFmt.format(s.diff)}`;
+        const fmtNewBep = mode === 'units'
+          ? `${numFmt.format(s.newBep)} шт.`
+          : moneyFmt.format(s.newBep);
+​
+        const resultHtml = s.active && s.diff > 0
+          ? `<div class="whatif-diff tabular-nums">${fmtDiff}</div>
+             <div class="whatif-newbep tabular-nums">Новая ТБ: ${fmtNewBep} (−${formatPct(s.diffPct)})</div>`
+          : `<div class="whatif-none">Без эффекта</div>
+             <div class="whatif-newbep tabular-nums">ТБ: ${fmtNewBep}</div>`;
+​
+        return `
+          <div class="whatif-card ${isBest ? 'is-best' : ''}">
+            <div>
+              <div class="whatif-title">${s.title}</div>
+              <div class="whatif-detail tabular-nums">${s.detail}</div>
+              ${badgeHtml}
+            </div>
+            <div>${resultHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+​
+    /**
+     * Отрисовка таблицы Мини-ОПиУ и обновление верхней карточки чистой прибыли по плану.
+     */
+    function renderMiniPnl({
+      planLabelText,
+      revenue,
+      totalVc,
+      fc,
+      depreciation,
+      interest,
+      taxRate,
+      revenueLabel = 'Выручка',
+      vcLabel = '− Переменные расходы',
+      grossLabel = 'Валовая прибыль (маржа)'
+    }) {
+      const grossProfit = revenue - totalVc;
+      const ebitda = grossProfit - fc;
+      const ebit = ebitda - depreciation;
+      const ebt = ebit - interest;
+      const tax = ebt > 0 ? ebt * (taxRate / 100) : 0;
+      const netProfit = ebt - tax;
+​
+      const cleanNet = normalizeZero(netProfit);
+      outputs.planNetProfit.textContent = moneyFmt.format(cleanNet);
+      setSemanticColor(outputs.planNetProfit, cleanNet);
+      outputs.planNetMargin.textContent = revenue > 0
+        ? `(${formatPct((cleanNet / revenue) * 100)} от выручки)`
+        : '(план не задан)';
+​
+      outputs.pnlPlanLabel.textContent = planLabelText;
+​
+      const fmtShare = val => {
+        if (revenue <= 0) return '—';
+        return formatPct((normalizeZero(val) / revenue) * 100);
+      };
+​
+      const rows = [
+        { label: revenueLabel, value: revenue, cls: 'pnl-row-strong' },
+        { label: vcLabel, value: -totalVc, cls: 'pnl-row-sub' },
+        { label: grossLabel, value: grossProfit, cls: 'pnl-row-subtotal', checkNeg: true },
+        { label: '− Постоянные расходы (OPEX)', value: -fc, cls: 'pnl-row-sub' },
+        { label: 'EBITDA', value: ebitda, cls: 'pnl-row-amber', checkNeg: true },
+        { label: '− Амортизация', value: -depreciation, cls: 'pnl-row-sub' },
+        { label: 'EBIT (операционная прибыль)', value: ebit, cls: 'pnl-row-violet', checkNeg: true },
+        { label: '− Проценты по кредиту', value: -interest, cls: 'pnl-row-sub' },
+        { label: 'Прибыль до налогов (EBT)', value: ebt, cls: 'pnl-row-subtotal', checkNeg: true },
+        { label: `− Налог на прибыль (${String(taxRate).replace('.', ',')}%)`, value: -tax, cls: 'pnl-row-sub' },
+        { label: 'Чистая прибыль', value: netProfit, cls: cleanNet < 0 ? 'pnl-row-net-loss' : 'pnl-row-net-profit' }
+      ];
+​
+      outputs.pnlBody.innerHTML = rows.map(row => {
+        const cleanVal = normalizeZero(row.value);
+        const valExtraCls = row.checkNeg && cleanVal < 0 ? 'text-negative' : '';
+        return `
+          <tr class="${row.cls}">
+            <td>${row.label}</td>
+            <td class="tabular-nums ${valExtraCls}">${moneyFmt.format(cleanVal)}</td>
+            <td class="tabular-nums">${fmtShare(cleanVal)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+​
+    /**
+     * Инсайты «Что если?» для режима «В штуках».
+     */
+    function renderWhatIfUnits({ fc, totalFixed, price, vc, margin, bepNetUnits }) {
+      outputs.whatIfCaption.textContent = 'Как снизится полная ТБ при изменении на 10%';
+      if (bepNetUnits === 0) {
+        outputs.whatIf.innerHTML = `<div class="whatif-empty">Постоянные расходы равны нулю, поэтому точка безубыточности уже находится на отметке 0 шт.</div>`;
+        return;
+      }
+​
+      const scenarios = [
+        {
+          title: 'Цена +10%',
+          detail: `${moneyPreciseFmt.format(price)} → ${moneyPreciseFmt.format(price * 1.1)}`,
+          newBep: Math.ceil(totalFixed / (price * 1.1 - vc)),
+          active: true
+        },
+        {
+          title: 'Переменные −10%',
+          detail: vc > 0 ? `${moneyPreciseFmt.format(vc)} → ${moneyPreciseFmt.format(vc * 0.9)}` : 'Уже 0 ₽',
+          newBep: Math.ceil(totalFixed / (price - vc * 0.9)),
+          active: vc > 0
+        },
+        {
+          title: 'OPEX −10%',
+          detail: fc > 0 ? `${moneyFmt.format(fc)} → ${moneyFmt.format(fc * 0.9)}` : 'Уже 0 ₽',
+          newBep: Math.ceil((fc * 0.9 + (totalFixed - fc)) / margin),
+          active: fc > 0
+        }
+      ].map(s => {
+        const diff = bepNetUnits - s.newBep;
+        const diffPct = bepNetUnits > 0 ? (diff / bepNetUnits) * 100 : 0;
+        return { ...s, diff, diffPct };
+      });
+​
+      renderWhatIfCards(scenarios, 'units');
+    }
+​
+    /**
+     * Инсайты «Что если?» для режима «По выручке».
+     */
+    function renderWhatIfRevenue({ fc, totalFixed, vcPct, marginRate, bepNetRev }) {
+      outputs.whatIfCaption.textContent = 'Как снизится полная ТБ по выручке';
+      if (bepNetRev === 0) {
+        outputs.whatIf.innerHTML = `<div class="whatif-empty">Постоянные расходы равны нулю, поэтому точка безубыточности уже находится на отметке 0 ₽.</div>`;
+        return;
+      }
+​
+      const vcMinus10 = vcPct * 0.9;
+      const vcMinus5pp = Math.max(0, vcPct - 5);
+​
+      const scenarios = [
+        {
+          title: 'Переменные −10%',
+          detail: vcPct > 0 ? `${formatPct(vcPct)} → ${formatPct(vcMinus10)}` : 'Уже 0%',
+          newBep: Math.ceil(totalFixed / (1 - vcMinus10 / 100)),
+          active: vcPct > 0
+        },
+        {
+          title: 'Доля переменных −5 п.п.',
+          detail: vcPct > 0 ? `${formatPct(vcPct)} → ${formatPct(vcMinus5pp)}` : 'Уже 0%',
+          newBep: Math.ceil(totalFixed / (1 - vcMinus5pp / 100)),
+          active: vcPct > 0
+        },
+        {
+          title: 'OPEX −10%',
+          detail: fc > 0 ? `${moneyFmt.format(fc)} → ${moneyFmt.format(fc * 0.9)}` : 'Уже 0 ₽',
+          newBep: Math.ceil((fc * 0.9 + (totalFixed - fc)) / marginRate),
+          active: fc > 0
+        }
+      ].map(s => {
+        const diff = bepNetRev - s.newBep;
+        const diffPct = bepNetRev > 0 ? (diff / bepNetRev) * 100 : 0;
+        return { ...s, diff, diffPct };
+      });
+​
+      renderWhatIfCards(scenarios, 'revenue');
+    }
+​
+    /**
+     * Инсайты «Что если?» для режима «Платежи / %».
+     */
+    function renderWhatIfPayments({ fc, totalFixed, clientFeePct, totalDirectPct, netFeeRetention, bepNetTurnover }) {
+      outputs.whatIfCaption.textContent = 'Как снизится полная ТБ по обороту';
+      if (bepNetTurnover === 0) {
+        outputs.whatIf.innerHTML = `<div class="whatif-empty">Постоянные расходы равны нулю, поэтому точка безубыточности уже находится на отметке 0 ₽.</div>`;
+        return;
+      }
+​
+      const feePlus = Math.min(100, clientFeePct + 0.5);
+      const directMinus10 = totalDirectPct * 0.9;
+      const spreadCurrent = (clientFeePct / 100) * netFeeRetention;
+​
+      const scenarios = [
+        {
+          title: 'Комиссия +0,5 п.п.',
+          detail: `${formatPct(clientFeePct, 2)} → ${formatPct(feePlus, 2)}`,
+          newBep: Math.ceil(totalFixed / ((feePlus / 100) * netFeeRetention)),
+          active: feePlus > clientFeePct
+        },
+        {
+          title: 'Прямые издержки −10%',
+          detail: totalDirectPct > 0 ? `${formatPct(totalDirectPct)} → ${formatPct(directMinus10)}` : 'Уже 0%',
+          newBep: Math.ceil(totalFixed / ((clientFeePct / 100) * (1 - directMinus10 / 100))),
+          active: totalDirectPct > 0
+        },
+        {
+          title: 'OPEX −10%',
+          detail: fc > 0 ? `${moneyFmt.format(fc)} → ${moneyFmt.format(fc * 0.9)}` : 'Уже 0 ₽',
+          newBep: Math.ceil((fc * 0.9 + (totalFixed - fc)) / spreadCurrent),
+          active: fc > 0
+        }
+      ].map(s => {
+        const diff = bepNetTurnover - s.newBep;
+        const diffPct = bepNetTurnover > 0 ? (diff / bepNetTurnover) * 100 : 0;
+        return { ...s, diff, diffPct };
+      });
+​
+      renderWhatIfCards(scenarios, 'payments');
+    }
+​
+    /**
+     * Отрисовка вкладок переключения фактора для блока «Анализ чувствительности».
+     */
+    function renderSensTabs(tabs, activeKey, onSelect) {
+      sensTabs.classList.toggle('cols-3', tabs.length === 3);
+      sensTabs.innerHTML = tabs.map(t => `
+        <button
+          type="button"
+          data-sens-tab="${t.key}"
+          class="sub-btn ${t.key === activeKey ? 'active' : ''}"
+          role="tab"
+          aria-selected="${t.key === activeKey ? 'true' : 'false'}"
+        >${t.label}</button>
+      `).join('');
+​
+      sensTabs.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextKey = btn.dataset.sensTab;
+          if (nextKey === activeKey) return;
+          onSelect(nextKey);
+          saveState();
+          calculate();
+        });
+      });
+    }
+​
+    /**
+     * Анализ чувствительности для режима «В штуках» (по цене, переменным и постоянным расходам).
+     */
+    function renderSensitivityUnits({ totalFixed, price, vc, neededEbt, bepNetUnits }) {
+      renderSensTabs(
+        [
+          { key: 'price', label: 'Цена' },
+          { key: 'vc',    label: 'Переменные' },
+          { key: 'fixed', label: 'Постоянные' }
+        ],
+        unitsSensTab,
+        nextKey => { unitsSensTab = nextKey; }
+      );
+​
+      const deltas = [-20, -10, -5, 0, 5, 10, 20];
+​
+      const fmtBepDelta = newBep => {
+        const diff = newBep - bepNetUnits;
+        if (diff === 0) return '<span class="card-caption">База</span>';
+        const sign = diff > 0 ? '+' : '−';
+        const cls = diff < 0 ? 'text-positive' : 'text-negative';
+        return `<span class="${cls}">${sign}${numFmt.format(Math.abs(diff))} шт.</span>`;
+      };
+​
+      if (unitsSensTab === 'price') {
+        sensCaption.textContent = 'Отклонение цены за единицу от −20% до +20% при прочих равных';
+        sensHead.innerHTML = `
+          <tr>
+            <th>Цена за ед.</th>
+            <th>Маржа</th>
+            <th>Полная ТБ</th>
+            <th>Под цель</th>
+            <th>Изм. ТБ</th>
+          </tr>
+        `;
+        sensBody.innerHTML = deltas.map(d => {
+          const isBase = d === 0;
+          const newPrice = Math.round(price * (1 + d / 100) * 100) / 100;
+          const newMargin = newPrice - vc;
+          const tag = isBase ? ' ★' : ` <span class="sens-note">(${d > 0 ? '+' : ''}${d}%)</span>`;
+​
+          if (newMargin <= 0) {
+            return `
+              <tr>
+                <td class="tabular-nums">${moneyPreciseFmt.format(newPrice)}${tag}</td>
+                <td class="tabular-nums sens-unreach">${moneyPreciseFmt.format(newMargin)}</td>
+                <td class="sens-unreach" colspan="3">Недостижима (маржа ≤ 0)</td>
+              </tr>
+            `;
+          }
+​
+          const newBep = Math.ceil(totalFixed / newMargin);
+          const newTarget = Math.ceil((totalFixed + neededEbt) / newMargin);
+          return `
+            <tr class="${isBase ? 'rate-row-current' : ''}">
+              <td class="tabular-nums">${moneyPreciseFmt.format(newPrice)}${tag}</td>
+              <td class="tabular-nums">${moneyPreciseFmt.format(newMargin)}</td>
+              <td class="tabular-nums">${numFmt.format(newBep)} шт.</td>
+              <td class="tabular-nums">${numFmt.format(newTarget)} шт.</td>
+              <td class="tabular-nums">${fmtBepDelta(newBep)}</td>
+            </tr>
+          `;
+        }).join('');
+      } else if (unitsSensTab === 'vc') {
+        const isZeroVc = vc <= 0;
+        sensCaption.textContent = isZeroVc
+          ? 'Появление переменных расходов (в % от цены за единицу)'
+          : 'Отклонение переменных расходов на ед. от −20% до +20% при прочих равных';
+        sensHead.innerHTML = `
+          <tr>
+            <th>Переменные</th>
+            <th>Маржа</th>
+            <th>Полная ТБ</th>
+            <th>Под цель</th>
+            <th>Изм. ТБ</th>
+          </tr>
+        `;
+​
+        const steps = isZeroVc
+          ? [0, 5, 10, 15, 20, 30].map(pct => ({
+              isBase: pct === 0,
+              newVc: Math.round(price * (pct / 100) * 100) / 100,
+              tag: pct === 0 ? ' ★' : ` <span class="sens-note">(${pct}% цены)</span>`
+            }))
+          : deltas.map(d => ({
+              isBase: d === 0,
+              newVc: Math.round(vc * (1 + d / 100) * 100) / 100,
+              tag: d === 0 ? ' ★' : ` <span class="sens-note">(${d > 0 ? '+' : ''}${d}%)</span>`
+            }));
+​
+        sensBody.innerHTML = steps.map(({ isBase, newVc, tag }) => {
+          const newMargin = price - newVc;
+          if (newMargin <= 0) {
+            return `
+              <tr>
+                <td class="tabular-nums">${moneyPreciseFmt.format(newVc)}${tag}</td>
+                <td class="tabular-nums sens-unreach">${moneyPreciseFmt.format(newMargin)}</td>
+                <td class="sens-unreach" colspan="3">Недостижима (маржа ≤ 0)</td>
+              </tr>
+            `;
+          }
+​
+          const newBep = Math.ceil(totalFixed / newMargin);
+          const newTarget = Math.ceil((totalFixed + neededEbt) / newMargin);
+          return `
+            <tr class="${isBase ? 'rate-row-current' : ''}">
+              <td class="tabular-nums">${moneyPreciseFmt.format(newVc)}${tag}</td>
+              <td class="tabular-nums">${moneyPreciseFmt.format(newMargin)}</td>
+              <td class="tabular-nums">${numFmt.format(newBep)} шт.</td>
+              <td class="tabular-nums">${numFmt.format(newTarget)} шт.</td>
+              <td class="tabular-nums">${fmtBepDelta(newBep)}</td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        sensCaption.textContent = 'Отклонение всех постоянных расходов (OPEX + аморт. + %) от −20% до +20%';
+        sensHead.innerHTML = `
+          <tr>
+            <th>Постоянные (все)</th>
+            <th>Полная ТБ</th>
+            <th>ТБ (выручка)</th>
+            <th>Под цель</th>
+            <th>Изм. ТБ</th>
+          </tr>
+        `;
+        const margin = price - vc;
+        if (totalFixed <= 0) {
+          sensBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="card-caption" style="text-align: left; padding: 12px 0;">
+                Постоянные расходы равны 0 ₽ — изменение в процентах не влияет на точку безубыточности.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        sensBody.innerHTML = deltas.map(d => {
+          const isBase = d === 0;
+          const newFixed = Math.round(totalFixed * (1 + d / 100));
+          const newBep = Math.ceil(newFixed / margin);
+          const newTarget = Math.ceil((newFixed + neededEbt) / margin);
+          const tag = isBase ? ' ★' : ` <span class="sens-note">(${d > 0 ? '+' : ''}${d}%)</span>`;
+          return `
+            <tr class="${isBase ? 'rate-row-current' : ''}">
+              <td class="tabular-nums">${moneyFmt.format(newFixed)}${tag}</td>
+              <td class="tabular-nums">${numFmt.format(newBep)} шт.</td>
+              <td class="tabular-nums">${moneyFmt.format(newBep * price)}</td>
+              <td class="tabular-nums">${numFmt.format(newTarget)} шт.</td>
+              <td class="tabular-nums">${fmtBepDelta(newBep)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+​
+    /**
+     * Анализ чувствительности для режима «По выручке» (по доле переменных в п.п. и постоянным расходам).
+     */
+    function renderSensitivityRevenue({ totalFixed, vcPct, neededEbt, bepNetRev }) {
+      renderSensTabs(
+        [
+          { key: 'vcPct', label: 'Переменные, %' },
+          { key: 'fixed', label: 'Постоянные' }
+        ],
+        revSensTab,
+        nextKey => { revSensTab = nextKey; }
+      );
+​
+      const fmtRevDelta = newBep => {
+        const diff = newBep - bepNetRev;
+        if (diff === 0) return '<span class="card-caption">База</span>';
+        const sign = diff > 0 ? '+' : '−';
+        const cls = diff < 0 ? 'text-positive' : 'text-negative';
+        return `<span class="${cls}">${sign}${moneyFmt.format(Math.abs(diff))}</span>`;
+      };
+​
+      if (revSensTab === 'vcPct') {
+        sensCaption.textContent = 'Изменение доли переменных расходов от −10 п.п. до +10 п.п. при прочих равных';
+        sensHead.innerHTML = `
+          <tr>
+            <th>Переменные</th>
+            <th>Маржа</th>
+            <th>Полная ТБ</th>
+            <th>Под цель</th>
+            <th>Изм. ТБ</th>
+          </tr>
+        `;
+​
+        const ppDeltas = [-10, -5, -2, 0, 2, 5, 10];
+        const seen = new Set();
+        const rows = [];
+​
+        ppDeltas.forEach(d => {
+          const rawPct = Math.round((vcPct + d) * 100) / 100;
+          const clampedPct = Math.max(0, rawPct);
+          if (seen.has(clampedPct) && d !== 0) return;
+          seen.add(clampedPct);
+          rows.push({
+            isBase: d === 0,
+            newVcPct: clampedPct,
+            actualDelta: Math.round((clampedPct - vcPct) * 100) / 100
+          });
+        });
+​
+        sensBody.innerHTML = rows.map(({ isBase, newVcPct, actualDelta }) => {
+          const newMarginPct = Math.round((100 - newVcPct) * 100) / 100;
+          const sign = actualDelta > 0 ? '+' : '';
+          const tag = isBase ? ' ★' : ` <span class="sens-note">(${sign}${String(actualDelta).replace('.', ',')} п.п.)</span>`;
+​
+          if (newMarginPct <= 0) {
+            return `
+              <tr>
+                <td class="tabular-nums">${formatPct(newVcPct)}${tag}</td>
+                <td class="tabular-nums sens-unreach">${formatPct(newMarginPct)}</td>
+                <td class="sens-unreach" colspan="3">Недостижима (маржа ≤ 0%)</td>
+              </tr>
+            `;
+          }
+​
+          const marginRate = newMarginPct / 100;
+          const newBep = Math.ceil(totalFixed / marginRate);
+          const newTarget = Math.ceil((totalFixed + neededEbt) / marginRate);
+          return `
+            <tr class="${isBase ? 'rate-row-current' : ''}">
+              <td class="tabular-nums">${formatPct(newVcPct)}${tag}</td>
+              <td class="tabular-nums">${formatPct(newMarginPct)}</td>
+              <td class="tabular-nums">${moneyFmt.format(newBep)}</td>
+              <td class="tabular-nums">${moneyFmt.format(newTarget)}</td>
+              <td class="tabular-nums">${fmtRevDelta(newBep)}</td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        sensCaption.textContent = 'Отклонение всех постоянных расходов (OPEX + аморт. + %) от −20% до +20%';
+        sensHead.innerHTML = `
+          <tr>
+            <th>Постоянные (все)</th>
+            <th>Полная ТБ</th>
+            <th>Под цель</th>
+            <th>Изм. ТБ</th>
+          </tr>
+        `;
+        if (totalFixed <= 0) {
+          sensBody.innerHTML = `
+            <tr>
+              <td colspan="4" class="card-caption" style="text-align: left; padding: 12px 0;">
+                Постоянные расходы равны 0 ₽ — изменение в процентах не влияет на точку безубыточности.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        const marginRate = 1 - vcPct / 100;
+        const deltas = [-20, -10, -5, 0, 5, 10, 20];
+        sensBody.innerHTML = deltas.map(d => {
+          const isBase = d === 0;
+          const newFixed = Math.round(totalFixed * (1 + d / 100));
+          const newBep = Math.ceil(newFixed / marginRate);
+          const newTarget = Math.ceil((newFixed + neededEbt) / marginRate);
+          const tag = isBase ? ' ★' : ` <span class="sens-note">(${d > 0 ? '+' : ''}${d}%)</span>`;
+          return `
+            <tr class="${isBase ? 'rate-row-current' : ''}">
+              <td class="tabular-nums">${moneyFmt.format(newFixed)}${tag}</td>
+              <td class="tabular-nums">${moneyFmt.format(newBep)}</td>
+              <td class="tabular-nums">${moneyFmt.format(newTarget)}</td>
+              <td class="tabular-nums">${fmtRevDelta(newBep)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+​
+    /**
+     * Матрица чувствительности ТБ по ставкам комиссии (от 0,3% до 5,55% + текущая ставка).
+     */
+    function renderPayRateMatrix({ totalFixed, neededGrossMargin, clientFeePct, netFeeRetention }) {
+      const baseRates = [0.3, 0.5, 1, 1.5, 2, 3, 4, 5.55];
+      const hasCurrent = baseRates.some(r => Math.abs(r - clientFeePct) < 0.005);
+      const rates = hasCurrent
+        ? baseRates
+        : [...baseRates, clientFeePct].sort((a, b) => a - b);
+​
+      payRateMatrixBody.innerHTML = rates.map(rate => {
+        const isCurrent = Math.abs(rate - clientFeePct) < 0.005;
+        const spread = (rate / 100) * netFeeRetention;
+        const bepT = spread > 0 ? Math.ceil(totalFixed / spread) : 0;
+        const targetT = spread > 0 ? Math.ceil(neededGrossMargin / spread) : 0;
+        return `
+          <tr class="${isCurrent ? 'rate-row-current' : ''}">
+            <td class="tabular-nums">${formatPct(rate, 2)}${isCurrent ? ' ★' : ''}</td>
+            <td class="tabular-nums">${formatPct(spread * 100, 2)}</td>
+            <td class="tabular-nums">${moneyFmt.format(bepT)}</td>
+            <td class="tabular-nums">${moneyFmt.format(targetT)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+​
+    /**
+     * Главная функция расчёта.
+     */
+    function calculate() {
+      try {
+        const fc           = parseFormattedNumber(inputs.fixedCosts.value, 0);
+        const depreciation = parseFormattedNumber(inputs.depreciation.value, 0);
+        const interest     = parseFormattedNumber(inputs.interest.value, 0);
+        const targetProfit = parseFormattedNumber(inputs.targetProfit.value, 0);
+        const taxRate      = parseFormattedNumber(inputs.taxRate.value, 2);
+​
+        updateTaxPresetHighlight(taxRate);
+​
+        if ([fc, depreciation, interest, targetProfit, taxRate].some(v => Number.isNaN(v) || v < 0)) {
+          showError('Введите неотрицательные числа во все поля.');
+          return;
+        }
+​
+        if (taxRate >= 100) {
+          showError('Ставка налога на прибыль должна быть строго меньше 100%.');
+          return;
+        }
+​
+        const fixedEbit  = fc + depreciation;
+        const totalFixed = fc + depreciation + interest;
+        const taxFactor  = 1 - taxRate / 100;
+        const neededEbt  = targetProfit / taxFactor;
+        const taxAtTarget = neededEbt - targetProfit;
+​
+        if (calcMode === 'units') {
+          // ===== РЕЖИМ 1: В ШТУКАХ =====
+          const price   = parseFormattedNumber(inputs.price.value, 2);
+          const planned = parseFormattedNumber(inputs.plannedVolume.value, 0);
+          let vc;
+​
+          if (vcUnitMode === 'rub') {
+            vc = parseFormattedNumber(inputs.variableCost.value, 2);
+            vcUnitHint.textContent = 'На единицу товара, ₽';
+            if ([price, vc, planned].some(v => Number.isNaN(v) || v < 0)) {
+              showError('Введите неотрицательные числа во все поля.');
+              return;
+            }
+          } else {
+            const vcPct = parseFormattedNumber(inputs.variableCostPct.value, 2);
+            if ([price, vcPct, planned].some(v => Number.isNaN(v) || v < 0)) {
+              vcUnitHint.textContent = '% от цены за единицу';
+              showError('Введите неотрицательные числа во все поля.');
+              return;
+            }
+            if (vcPct >= 100) {
+              vcUnitHint.textContent = '% от цены за единицу';
+              showError('Доля переменных расходов должна быть меньше 100%, иначе точка безубыточности недостижима.');
+              return;
+            }
+            vc = price * (vcPct / 100);
+            vcUnitHint.textContent = `= ${moneyPreciseFmt.format(vc)} на ед.`;
+          }
+​
+          const margin = price - vc;
+          if (margin <= 0) {
+            showError('Цена за единицу должна быть выше переменных расходов, иначе точка безубыточности недостижима.');
+            return;
+          }
+​
+          errorBox.classList.add('hidden');
+          resultsWrapper.classList.remove('hidden');
+​
+          const exactBepEbitda = fc / margin;
+          const exactBepEbit   = fixedEbit / margin;
+          const exactBepNet    = totalFixed / margin;
+​
+          const bepEbitdaUnits = Math.ceil(exactBepEbitda);
+          const bepEbitUnits   = Math.ceil(exactBepEbit);
+          const bepNetUnits    = Math.ceil(exactBepNet);
+​
+          outputs.bepRoundingCaption.textContent = 'Округление вверх до целых шт.';
+          outputs.bepEbitdaMain.textContent = `${numFmt.format(bepEbitdaUnits)} шт.`;
+          outputs.bepEbitdaSub.textContent  = moneyFmt.format(bepEbitdaUnits * price);
+          outputs.bepEbitMain.textContent   = `${numFmt.format(bepEbitUnits)} шт.`;
+          outputs.bepEbitSub.textContent    = moneyFmt.format(bepEbitUnits * price);
+          outputs.bepNetMain.textContent    = `${numFmt.format(bepNetUnits)} шт.`;
+          outputs.bepNetSub.textContent     = moneyFmt.format(bepNetUnits * price);
+​
+          const marginPct = (margin / price) * 100;
+          outputs.marginLabel.textContent = 'Маржинальный доход на ед.';
+          outputs.margin.textContent      = moneyPreciseFmt.format(margin);
+          outputs.marginPct.textContent   = `(${formatPct(marginPct)} от цены)`;
+​
+          if (planned === 0) {
+            outputs.safety.textContent = 'Не задан план';
+            setSemanticColor(outputs.safety, 0);
+          } else {
+            const safetyUnits = planned - bepNetUnits;
+            const safetyPct = (safetyUnits / planned) * 100;
+            const sign = safetyUnits >= 0 ? '+' : '';
+            outputs.safety.textContent = `${sign}${formatPct(safetyPct)} (${sign}${numFmt.format(safetyUnits)} шт.)`;
+            setSemanticColor(outputs.safety, safetyUnits >= 0 ? 1 : -1);
+          }
+​
+          const targetUnits   = Math.ceil((totalFixed + neededEbt) / margin);
+          const targetRevenue = targetUnits * price;
+          const gapUnits      = planned - targetUnits;
+​
+          outputs.targetTaxBadge.textContent       = `Налог ${String(taxRate).replace('.', ',')}%`;
+          outputs.targetPrimaryLabel.textContent   = 'Нужный объём продаж';
+          outputs.targetPrimaryVal.textContent     = `${numFmt.format(targetUnits)} шт.`;
+          outputs.targetSecondaryLabel.textContent = 'Нужная выручка';
+          outputs.targetSecondaryVal.textContent   = moneyFmt.format(targetRevenue);
+          outputs.targetEbt.textContent            = moneyFmt.format(normalizeZero(neededEbt));
+          outputs.targetTax.textContent            = moneyFmt.format(normalizeZero(taxAtTarget));
+​
+          if (gapUnits >= 0) {
+            outputs.targetGap.textContent = `План покрывает цель (запас +${numFmt.format(gapUnits)} шт.)`;
+            setSemanticColor(outputs.targetGap, 1);
+          } else {
+            outputs.targetGap.textContent = `Не хватает до цели: ${numFmt.format(Math.abs(gapUnits))} шт.`;
+            setSemanticColor(outputs.targetGap, -1);
+          }
+​
+          drawChart({
+            mode: 'units',
+            totalFixed,
+            revPerX: price,
+            vcPerX: vc,
+            exactBepEbitdaX: exactBepEbitda,
+            exactBepEbitX: exactBepEbit,
+            exactBepNetX: exactBepNet,
+            plannedX: planned,
+            targetX: targetUnits
+          });
+​
+          renderMiniPnl({
+            planLabelText: `План: ${numFmt.format(planned)} шт.`,
+            revenue: planned * price,
+            totalVc: planned * vc,
+            fc,
+            depreciation,
+            interest,
+            taxRate
+          });
+​
+          renderWhatIfUnits({ fc, totalFixed, price, vc, margin, bepNetUnits });
+          renderSensitivityUnits({ totalFixed, price, vc, neededEbt, bepNetUnits });
+        } else if (calcMode === 'revenue') {
+          // ===== РЕЖИМ 2: ПО ВЫРУЧКЕ (БЕЗ ШТУК) =====
+          const plannedRevenue = parseFormattedNumber(inputs.plannedRevenue.value, 0);
+          const vcPct          = parseFormattedNumber(inputs.revenueVcPct.value, 2);
+​
+          if ([plannedRevenue, vcPct].some(v => Number.isNaN(v) || v < 0)) {
+            showError('Введите неотрицательные числа во все поля.');
+            return;
+          }
+​
+          if (vcPct >= 100) {
+            showError('Доля переменных расходов должна быть меньше 100%, иначе маржинальность неположительна и точка безубыточности недостижима.');
+            return;
+          }
+​
+          errorBox.classList.add('hidden');
+          resultsWrapper.classList.remove('hidden');
+​
+          const vcRate     = vcPct / 100;
+          const marginRate = 1 - vcRate;
+​
+          const exactBepEbitdaRev = fc / marginRate;
+          const exactBepEbitRev   = fixedEbit / marginRate;
+          const exactBepNetRev    = totalFixed / marginRate;
+​
+          const bepEbitdaRev = Math.ceil(exactBepEbitdaRev);
+          const bepEbitRev   = Math.ceil(exactBepEbitRev);
+          const bepNetRev    = Math.ceil(exactBepNetRev);
+​
+          const shareOfPlan = val => plannedRevenue > 0
+            ? `${formatPct((val / plannedRevenue) * 100)} от плана`
+            : 'План не задан';
+​
+          outputs.bepRoundingCaption.textContent = 'Округление вверх до целых ₽';
+          outputs.bepEbitdaMain.textContent = moneyFmt.format(bepEbitdaRev);
+          outputs.bepEbitdaSub.textContent  = shareOfPlan(bepEbitdaRev);
+          outputs.bepEbitMain.textContent   = moneyFmt.format(bepEbitRev);
+          outputs.bepEbitSub.textContent    = shareOfPlan(bepEbitRev);
+          outputs.bepNetMain.textContent    = moneyFmt.format(bepNetRev);
+          outputs.bepNetSub.textContent     = shareOfPlan(bepNetRev);
+​
+          outputs.marginLabel.textContent = 'Маржинальность (доля маржи)';
+          outputs.margin.textContent      = formatPct(marginRate * 100);
+          outputs.marginPct.textContent   = `(переменные ${formatPct(vcPct)})`;
+​
+          if (plannedRevenue === 0) {
+            outputs.safety.textContent = 'Не задан план';
+            setSemanticColor(outputs.safety, 0);
+          } else {
+            const safetyRev = plannedRevenue - bepNetRev;
+            const safetyPct = (safetyRev / plannedRevenue) * 100;
+            const sign = safetyRev >= 0 ? '+' : '';
+            outputs.safety.textContent = `${sign}${formatPct(safetyPct)} (${sign}${moneyFmt.format(safetyRev)})`;
+            setSemanticColor(outputs.safety, safetyRev >= 0 ? 1 : -1);
+          }
+​
+          const neededGrossMargin = totalFixed + neededEbt;
+          const targetRevenue     = Math.ceil(neededGrossMargin / marginRate);
+          const gapRev            = plannedRevenue - targetRevenue;
+​
+          outputs.targetTaxBadge.textContent       = `Налог ${String(taxRate).replace('.', ',')}%`;
+          outputs.targetPrimaryLabel.textContent   = 'Нужная выручка';
+          outputs.targetPrimaryVal.textContent     = moneyFmt.format(targetRevenue);
+          outputs.targetSecondaryLabel.textContent = 'Нужная валовая маржа';
+          outputs.targetSecondaryVal.textContent   = moneyFmt.format(Math.ceil(neededGrossMargin));
+          outputs.targetEbt.textContent            = moneyFmt.format(normalizeZero(neededEbt));
+          outputs.targetTax.textContent            = moneyFmt.format(normalizeZero(taxAtTarget));
+​
+          if (gapRev >= 0) {
+            outputs.targetGap.textContent = `План покрывает цель (запас +${moneyFmt.format(gapRev)})`;
+            setSemanticColor(outputs.targetGap, 1);
+          } else {
+            outputs.targetGap.textContent = `Не хватает до цели: ${moneyFmt.format(Math.abs(gapRev))}`;
+            setSemanticColor(outputs.targetGap, -1);
+          }
+​
+          drawChart({
+            mode: 'revenue',
+            totalFixed,
+            revPerX: 1,
+            vcPerX: vcRate,
+            exactBepEbitdaX: exactBepEbitdaRev,
+            exactBepEbitX: exactBepEbitRev,
+            exactBepNetX: exactBepNetRev,
+            plannedX: plannedRevenue,
+            targetX: targetRevenue
+          });
+​
+          renderMiniPnl({
+            planLabelText: `План: ${moneyFmt.format(plannedRevenue)}`,
+            revenue: plannedRevenue,
+            totalVc: plannedRevenue * vcRate,
+            fc,
+            depreciation,
+            interest,
+            taxRate
+          });
+​
+          renderWhatIfRevenue({ fc, totalFixed, vcPct, marginRate, bepNetRev });
+          renderSensitivityRevenue({ totalFixed, vcPct, neededEbt, bepNetRev });
+        } else {
+          // ===== РЕЖИМ 3: ПЛАТЕЖИ / % (КОМИССИОННАЯ МОДЕЛЬ) =====
+          const plannedTurnover = parseFormattedNumber(inputs.plannedTurnover.value, 0);
+          const clientFeePct    = parseFormattedNumber(inputs.clientFeePct.value, 2);
+​
+          if ([plannedTurnover, clientFeePct].some(v => Number.isNaN(v) || v < 0)) {
+            showError('Введите неотрицательные числа во все поля.');
+            return;
+          }
+​
+          if (clientFeePct <= 0 || clientFeePct > 100) {
+            showError('Комиссия клиента должна быть больше 0% и не выше 100%.');
+            return;
+          }
+​
+          const clientFeeRate = clientFeePct / 100;
+          const plannedFeeRevenue = plannedTurnover * clientFeeRate;
+          clientFeeHint.textContent = plannedTurnover > 0
+            ? `Наш доход: ${moneyFmt.format(plannedFeeRevenue)} при плане`
+            : 'Наш доход от оборота платежей';
+​
+          // Расчёт прямых издержек (одной строкой или по 4 статьям, каждая в % от комиссии или в ₽)
+          const activePayItems = payDirectMode === 'summary'
+            ? PAY_ITEMS.filter(i => i.key === 'total')
+            : PAY_ITEMS.filter(i => i.key !== 'total');
+​
+          let totalDirectPct = 0;
+          let totalDirectRub = 0;
+​
+          for (const item of activePayItems) {
+            const unit = payItemUnits[item.key];
+            const hintEl = document.getElementById(item.hintId);
+​
+            if (unit === 'pct') {
+              const pctVal = parseFormattedNumber(inputs[item.pctId].value, 2);
+              if (Number.isNaN(pctVal) || pctVal < 0) {
+                showError('Введите неотрицательные числа во все поля прямых издержек.');
+                return;
+              }
+              const rubVal = plannedFeeRevenue * (pctVal / 100);
+              totalDirectPct += pctVal;
+              totalDirectRub += rubVal;
+              if (hintEl) {
+                hintEl.textContent = plannedFeeRevenue > 0
+                  ? `= ${moneyFmt.format(rubVal)} от комиссии`
+                  : '% от комиссии клиента';
+              }
+            } else {
+              const rubVal = parseFormattedNumber(inputs[item.rubId].value, 0);
+              if (Number.isNaN(rubVal) || rubVal < 0) {
+                showError('Введите неотрицательные числа во все поля прямых издержек.');
+                return;
+              }
+              if (rubVal > 0 && plannedFeeRevenue <= 0) {
+                showError('Укажите плановый оборот больше 0 ₽, чтобы пересчитать прямые издержки в рублях в долю от комиссии (или переведите их в %).');
+                return;
+              }
+              const pctVal = plannedFeeRevenue > 0 ? (rubVal / plannedFeeRevenue) * 100 : 0;
+              totalDirectPct += pctVal;
+              totalDirectRub += rubVal;
+              if (hintEl) {
+                hintEl.textContent = plannedFeeRevenue > 0
+                  ? `= ${formatPct(pctVal)} от комиссии`
+                  : 'Сумма за месяц, ₽';
+              }
+            }
+          }
+​
+          if (payDirectMode === 'detailed') {
+            payDetailedSummaryText.textContent = `${formatPct(totalDirectPct)} от комиссии (${moneyFmt.format(totalDirectRub)})`;
+          }
+​
+          const directSourceLabel = payDirectMode === 'summary' ? 'одной строкой' : 'по 4 статьям';
+          payDirectActiveNote.innerHTML = `В расчёте участвует: <strong>${directSourceLabel} (${formatPct(totalDirectPct)})</strong>`;
+​
+          if (totalDirectPct >= 100) {
+            showError('Суммарные прямые издержки составляют 100% или более от комиссии клиента — чистая маржа неположительна, точка безубыточности недостижима.');
+            return;
+          }
+​
+          errorBox.classList.add('hidden');
+          resultsWrapper.classList.remove('hidden');
+​
+          outputs.targetDirectBadge.textContent = `✓ Издержки: ${directSourceLabel} (${formatPct(totalDirectPct)})`;
+          payRateMatrixCaption.textContent = `Прямые издержки: ${formatPct(totalDirectPct)} (${directSourceLabel})`;
+​
+          const netFeeRetention = 1 - totalDirectPct / 100;
+          const netSpreadRate = clientFeeRate * netFeeRetention;
+          const directCostPerTurnover = clientFeeRate * (totalDirectPct / 100);
+​
+          const exactBepEbitdaT = fc / netSpreadRate;
+          const exactBepEbitT   = fixedEbit / netSpreadRate;
+          const exactBepNetT    = totalFixed / netSpreadRate;
+​
+          const bepEbitdaT = Math.ceil(exactBepEbitdaT);
+          const bepEbitT   = Math.ceil(exactBepEbitT);
+          const bepNetT    = Math.ceil(exactBepNetT);
+​
+          outputs.bepRoundingCaption.textContent = 'Необходимый оборот платежей (округление вверх)';
+          outputs.bepEbitdaMain.textContent = moneyFmt.format(bepEbitdaT);
+          outputs.bepEbitdaSub.textContent  = `Комиссия: ${moneyFmt.format(Math.ceil(bepEbitdaT * clientFeeRate))}`;
+          outputs.bepEbitMain.textContent   = moneyFmt.format(bepEbitT);
+          outputs.bepEbitSub.textContent    = `Комиссия: ${moneyFmt.format(Math.ceil(bepEbitT * clientFeeRate))}`;
+          outputs.bepNetMain.textContent    = moneyFmt.format(bepNetT);
+          outputs.bepNetSub.textContent     = `Комиссия: ${moneyFmt.format(Math.ceil(bepNetT * clientFeeRate))}`;
+​
+          outputs.marginLabel.textContent = 'Чистая маржа от оборота';
+          outputs.margin.textContent      = formatPct(netSpreadRate * 100, 2);
+          outputs.marginPct.textContent   = `(из ${formatPct(clientFeePct, 2)} комиссии)`;
+​
+          if (plannedTurnover === 0) {
+            outputs.safety.textContent = 'Не задан план';
+            setSemanticColor(outputs.safety, 0);
+          } else {
+            const safetyT = plannedTurnover - bepNetT;
+            const safetyPct = (safetyT / plannedTurnover) * 100;
+            const sign = safetyT >= 0 ? '+' : '';
+            outputs.safety.textContent = `${sign}${formatPct(safetyPct)} (${sign}${moneyFmt.format(safetyT)})`;
+            setSemanticColor(outputs.safety, safetyT >= 0 ? 1 : -1);
+          }
+​
+          const neededGrossMargin = totalFixed + neededEbt;
+          const targetTurnover = Math.ceil(neededGrossMargin / netSpreadRate);
+          const targetFeeRevenue = Math.ceil(targetTurnover * clientFeeRate);
+          const gapT = plannedTurnover - targetTurnover;
+​
+          outputs.targetTaxBadge.textContent       = `Налог ${String(taxRate).replace('.', ',')}%`;
+          outputs.targetPrimaryLabel.textContent   = 'Нужный оборот платежей';
+          outputs.targetPrimaryVal.textContent     = moneyFmt.format(targetTurnover);
+          outputs.targetSecondaryLabel.textContent = 'Комиссионный доход';
+          outputs.targetSecondaryVal.textContent   = moneyFmt.format(targetFeeRevenue);
+          outputs.targetEbt.textContent            = moneyFmt.format(normalizeZero(neededEbt));
+          outputs.targetTax.textContent            = moneyFmt.format(normalizeZero(taxAtTarget));
+​
+          if (gapT >= 0) {
+            outputs.targetGap.textContent = `План покрывает цель (запас +${moneyFmt.format(gapT)})`;
+            setSemanticColor(outputs.targetGap, 1);
+          } else {
+            outputs.targetGap.textContent = `Не хватает до цели: ${moneyFmt.format(Math.abs(gapT))}`;
+            setSemanticColor(outputs.targetGap, -1);
+          }
+​
+          drawChart({
+            mode: 'revenue',
+            totalFixed,
+            revPerX: clientFeeRate,
+            vcPerX: directCostPerTurnover,
+            exactBepEbitdaX: exactBepEbitdaT,
+            exactBepEbitX: exactBepEbitT,
+            exactBepNetX: exactBepNetT,
+            plannedX: plannedTurnover,
+            targetX: targetTurnover
+          });
+​
+          renderMiniPnl({
+            planLabelText: `Оборот: ${moneyFmt.format(plannedTurnover)} (${formatPct(clientFeePct, 2)})`,
+            revenue: plannedFeeRevenue,
+            totalVc: totalDirectRub,
+            fc,
+            depreciation,
+            interest,
+            taxRate,
+            revenueLabel: 'Комиссионный доход',
+            vcLabel: `− Прямые издержки (${directSourceLabel})`,
+            grossLabel: 'Чистый комиссионный доход'
+          });
+​
+          renderWhatIfPayments({ fc, totalFixed, clientFeePct, totalDirectPct, netFeeRetention, bepNetTurnover: bepNetT });
+          renderPayRateMatrix({ totalFixed, neededGrossMargin, clientFeePct, netFeeRetention });
+          renderOptimalDealMix({ totalFixed, neededGrossMargin, netFeeRetention });
+        }
+      } catch (err) {
+        showError('Произошла ошибка при расчёте. Проверьте введённые значения.');
+        console.error(err);
+      }
+    }
+​
+    /**
+     * Сброс всех полей и режимов к исходному примеру с сохранением в localStorage.
+     */
+    function resetDefaults() {
+      calcMode = 'units';
+      vcUnitMode = 'rub';
+      payDirectMode = 'summary';
+      payItemUnits = { total: 'pct', partner: 'pct', rko: 'pct', kv: 'pct', other: 'pct' };
+      mixGoalMode = 'bep';
+      mixAutoMode = true;
+      unitsSensTab = 'price';
+      revSensTab = 'vcPct';
+      dealTiers = DEFAULT_DEAL_TIERS.map(t => ({ ...t }));
+​
+      fieldIds.forEach(id => {
+        const { default: defVal, decimals } = FIELD_CONFIG[id];
+        inputs[id].value = formatInputStr(defVal, decimals);
+        if (ranges[id]) ranges[id].value = defVal;
+      });
+      renderMixTierInputs();
+      applyModeUI();
+      saveState();
+      calculate();
+    }
+​
+    // Инициализация
+    fieldIds.forEach(syncPair);
+    loadState();
+    renderMixTierInputs();
+    applyModeUI();
+    updateThemeButtonUI();
+​
+    // Интерактивность SVG-графика (наведение мышью и касание на телефоне)
+    chartSvg.addEventListener('mousemove', e => updateChartHover(e.clientX));
+    chartSvg.addEventListener('mouseleave', hideChartHover);
+    chartSvg.addEventListener('touchstart', e => {
+      if (e.touches && e.touches[0]) updateChartHover(e.touches[0].clientX);
+    }, { passive: true });
+    chartSvg.addEventListener('touchmove', e => {
+      if (e.touches && e.touches[0]) updateChartHover(e.touches[0].clientX);
+    }, { passive: true });
+    chartSvg.addEventListener('touchend', hideChartHover);
+​
+    // Обработчики кнопок
+    themeToggleBtn.addEventListener('click', toggleTheme);
+    resetBtn.addEventListener('click', resetDefaults);
+​
+    modeUnitsBtn.addEventListener('click', () => {
+      if (calcMode === 'units') return;
+      calcMode = 'units';
+      applyModeUI();
+      saveState();
+      calculate();
+    });
+​
+    modeRevenueBtn.addEventListener('click', () => {
+      if (calcMode === 'revenue') return;
+      calcMode = 'revenue';
+      applyModeUI();
+      saveState();
+      calculate();
+    });
+​
+    modePaymentsBtn.addEventListener('click', () => {
+      if (calcMode === 'payments') return;
+      calcMode = 'payments';
+      applyModeUI();
+      saveState();
+      calculate();
+    });
+​
+    payDirectSummaryBtn.addEventListener('click', () => {
+      if (payDirectMode === 'summary') return;
+      payDirectMode = 'summary';
+      applyModeUI();
+      saveState();
+      calculate();
+    });
+​
+    payDirectDetailedBtn.addEventListener('click', () => {
+      if (payDirectMode === 'detailed') return;
+      payDirectMode = 'detailed';
+      applyModeUI();
+      saveState();
+      calculate();
+    });
+​
+    // Переключение % / ₽ для каждой статьи прямых издержек с автопересчётом
+    payUnitBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.payItem;
+        const targetUnit = btn.dataset.unit;
+        if (payItemUnits[key] === targetUnit) return;
+​
+        const item = PAY_ITEMS.find(i => i.key === key);
+        const turnover = parseFormattedNumber(inputs.plannedTurnover.value, 0);
+        const feePct = parseFormattedNumber(inputs.clientFeePct.value, 2);
+        const plannedFee = (!Number.isNaN(turnover) && !Number.isNaN(feePct)) ? turnover * (feePct / 100) : 0;
+​
+        if (item && plannedFee > 0) {
+          if (targetUnit === 'rub') {
+            const pctVal = parseFormattedNumber(inputs[item.pctId].value, 2);
+            if (!Number.isNaN(pctVal)) {
+              const rubVal = Math.round(plannedFee * (pctVal / 100));
+              inputs[item.rubId].value = formatInputStr(rubVal, 0);
+              syncRangeFromInput(item.rubId);
+            }
+          } else {
+            const rubVal = parseFormattedNumber(inputs[item.rubId].value, 0);
+            if (!Number.isNaN(rubVal)) {
+              const pctVal = Math.min(99.99, Math.round((rubVal / plannedFee) * 10000) / 100);
+              inputs[item.pctId].value = formatInputStr(String(pctVal).replace('.', ','), 2);
+              syncRangeFromInput(item.pctId);
+            }
+          }
+        }
+​
+        payItemUnits[key] = targetUnit;
+        applyModeUI();
+        saveState();
+        calculate();
+      });
+    });
+​
+    mixGoalBepBtn.addEventListener('click', () => {
+      if (mixGoalMode === 'bep') return;
+      mixGoalMode = 'bep';
+      applyModeUI();
+      saveState();
+      calculate();
+    });
+​
+    mixGoalTargetBtn.addEventListener('click', () => {
+      if (mixGoalMode === 'target') return;
+      mixGoalMode = 'target';
+      applyModeUI();
+      saveState();
+      calculate();
+    });
+​
+    mixAutoFillBtn.addEventListener('click', () => {
+      mixAutoMode = true;
+      saveState();
+      calculate();
+    });
+​
+    vcModeRubBtn.addEventListener('click', () => {
+      if (vcUnitMode === 'rub') return;
+      const price = parseFormattedNumber(inputs.price.value, 2);
+      const vcPct = parseFormattedNumber(inputs.variableCostPct.value, 2);
+      if (!Number.isNaN(price) && !Number.isNaN(vcPct) && price > 0) {
+        const rubVal = Math.round(price * (vcPct / 100) * 100) / 100;
+        inputs.variableCost.value = formatInputStr(String(rubVal).replace('.', ','), 2);
+        syncRangeFromInput('variableCost');
+      }
+      vcUnitMode = 'rub';
+      applyModeUI();
+      saveState();
+      calculate();
+    });
+​
+    vcModePctBtn.addEventListener('click', () => {
+      if (vcUnitMode === 'pct') return;
+      const price = parseFormattedNumber(inputs.price.value, 2);
+      const vcRub = parseFormattedNumber(inputs.variableCost.value, 2);
+      if (!Number.isNaN(price) && !Number.isNaN(vcRub) && price > 0) {
+        const pctVal = Math.min(99.99, Math.round((vcRub / price) * 10000) / 100);
+        inputs.variableCostPct.value = formatInputStr(String(pctVal).replace('.', ','), 2);
+        syncRangeFromInput('variableCostPct');
+      }
+      vcUnitMode = 'pct';
+      applyModeUI();
+      saveState();
+      calculate();
+    });
+​
+    taxPresetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const taxVal = btn.dataset.tax;
+        inputs.taxRate.value = formatInputStr(taxVal, 2);
+        ranges.taxRate.value = taxVal;
+        saveState();
+        calculate();
+      });
+    });
+​
+    calculate();
+  </script>
+</body>
+</html>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -192,6 +4979,7 @@
       margin: 0;
       min-height: 100vh;
       padding: 24px 16px;
+      overflow-x: clip;
       background-color: var(--bg-page);
       color: var(--text-main);
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -483,7 +5271,7 @@
     /* ===== Главная двухколоночная сетка ===== */
     .main-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
       align-items: start;
     }
@@ -494,6 +5282,10 @@
       }
       .col-left { grid-column: span 5; }
       .col-right { grid-column: span 7; }
+    }
+
+    .col-left, .col-right, .results-stack, .card {
+      min-width: 0;
     }
 
     .col-right, .results-stack {
@@ -565,6 +5357,7 @@
     }
 
     .mode-btn {
+      min-width: 0;
       padding: 8px 6px;
       border: none;
       border-radius: 9px;
@@ -572,6 +5365,7 @@
       color: var(--text-muted);
       font-size: 12px;
       font-weight: 600;
+      text-align: center;
       cursor: pointer;
       line-height: 1.25;
       transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
@@ -600,7 +5394,7 @@
 
     .sub-switcher {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px;
       padding: 3px;
       border-radius: 10px;
@@ -608,7 +5402,23 @@
       border: 1px solid var(--border-subtle);
     }
 
+    .mix-goal-switcher,
+    .sens-switcher {
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .mix-goal-switcher {
+        width: auto;
+        min-width: 240px;
+      }
+      .sens-switcher {
+        width: auto;
+      }
+    }
+
     .sub-btn {
+      min-width: 0;
       padding: 6px 8px;
       border: none;
       border-radius: 7px;
@@ -616,6 +5426,7 @@
       color: var(--text-muted);
       font-size: 12px;
       font-weight: 600;
+      text-align: center;
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -653,11 +5464,12 @@
     /* Явный выбор источника прямых издержек с галочкой */
     .radio-choice-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
     .radio-choice-btn {
+      min-width: 0;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -819,6 +5631,7 @@
     }
 
     .field-label {
+      min-width: 0;
       font-size: 14px;
       font-weight: 500;
       color: var(--text-secondary);
@@ -944,7 +5757,7 @@
     /* ===== Лестница безубыточности и метрики ===== */
     .grid-3 {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
 
@@ -954,13 +5767,17 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
 
     @media (min-width: 640px) {
       .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-2 .span-full { grid-column: span 2; }
+    }
+
+    .grid-2 > *, .grid-3 > *, .mix-kpi-row > *, .mix-tier-controls > * {
+      min-width: 0;
     }
 
     .bep-card {
@@ -1027,6 +5844,7 @@
       line-height: 1.3;
       font-weight: 700;
       color: var(--text-strong);
+      overflow-wrap: anywhere;
     }
 
     .bep-card-sub {
@@ -1075,6 +5893,7 @@
       font-size: 18px;
       font-weight: 700;
       color: var(--text-strong);
+      overflow-wrap: anywhere;
     }
 
     .metric-val-md {
@@ -1141,7 +5960,7 @@
       z-index: 10;
       pointer-events: none;
       min-width: 196px;
-      max-width: 240px;
+      max-width: calc(100% - 16px);
       padding: 10px 12px;
       border-radius: 10px;
       background-color: var(--bg-card);
@@ -1219,6 +6038,7 @@
       font-size: 20px;
       font-weight: 700;
       color: var(--text-strong);
+      overflow-wrap: anywhere;
     }
 
     .target-gap-val {
@@ -1233,7 +6053,10 @@
 
     /* ===== Таблица Мини-ОПиУ ===== */
     .table-wrap {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .pnl-table {
@@ -1588,13 +6411,13 @@
     }
 
     .mix-tier-top .mix-text-input {
-      flex: 1;
-      min-width: 150px;
+      flex: 1 1 140px;
+      min-width: 0;
     }
 
     .mix-tier-controls {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
     }
 
@@ -1746,7 +6569,7 @@
 
     .mix-kpi-row {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
     }
 
@@ -1834,6 +6657,61 @@
 
     .btn-apply-rate:active {
       transform: scale(0.98);
+    }
+
+    /* ===== Тонкая подстройка под узкие экраны телефонов ===== */
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 12px;
+      }
+      .app-title {
+        font-size: 21px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .help-summary {
+        padding: 12px 16px;
+      }
+      .help-body {
+        padding: 10px 16px 16px;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .btn-action {
+        flex: 1 1 auto;
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+      .field-top {
+        gap: 8px;
+      }
+      .field-label {
+        font-size: 13px;
+      }
+      .num-input {
+        width: 122px;
+        padding: 7px 10px;
+      }
+      .num-input.compact {
+        width: 82px;
+      }
+      .sub-btn {
+        font-size: 11px;
+        padding: 6px 5px;
+      }
+      .chart-tooltip {
+        min-width: 168px;
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+      .pnl-table {
+        font-size: 13px;
+      }
+      .rate-table {
+        font-size: 12px;
+      }
     }
   </style>
 </head>
@@ -2370,7 +7248,7 @@
                 <h2 class="card-title">Анализ чувствительности</h2>
                 <span id="sensCaption" class="card-caption">Как меняется полная ТБ и цель при изменении параметров</span>
               </div>
-              <div id="sensTabs" class="sub-switcher cols-3" role="tablist" aria-label="Фактор анализа чувствительности"></div>
+              <div id="sensTabs" class="sub-switcher cols-3 sens-switcher" role="tablist" aria-label="Фактор анализа чувствительности"></div>
             </div>
 
             <div class="table-wrap">
@@ -2410,7 +7288,7 @@
                 <h2 class="card-title">Портфель сделок (состав оборота)</h2>
                 <span class="card-caption">Автоподбор или ручной ввод с докруткой до ТБ / цели</span>
               </div>
-              <div class="sub-switcher" style="min-width: 240px;" role="tablist" aria-label="Цель расчёта портфеля">
+              <div class="sub-switcher mix-goal-switcher" role="tablist" aria-label="Цель расчёта портфеля">
                 <button type="button" id="mixGoalBepBtn" class="sub-btn active" role="tab" aria-selected="true">Для ТБ</button>
                 <button type="button" id="mixGoalTargetBtn" class="sub-btn" role="tab" aria-selected="false">Под цель</button>
               </div>
@@ -2960,7 +7838,7 @@
     }
 
     /**
-     * Отрисовка SVG-графика для обоих режимов («В штуках» и «По выручке»).
+     * Отрисовка SVG-графика для всех трёх режимов.
      */
     function drawChart(params) {
       const dark = isDarkTheme();
@@ -3003,8 +7881,8 @@
       const {
         mode,
         totalFixed,
-        revPerX,      // В режиме штук = price, в режиме выручки = 1
-        vcPerX,       // В режиме штук = vc, в режиме выручки = vcRate
+        revPerX,      // В режиме штук = price, в режиме выручки = 1, в платежах = clientFeeRate
+        vcPerX,       // В режиме штук = vc, в режиме выручки = vcRate, в платежах = directCostPerTurnover
         exactBepEbitdaX,
         exactBepEbitX,
         exactBepNetX,
@@ -3183,15 +8061,16 @@
       `;
       chartTooltip.classList.remove('hidden');
 
-      // Позиционируем карточку слева или справа от курсора, чтобы не выходила за рамки графика
+      // Позиционируем карточку так, чтобы она гарантированно помещалась внутри рамки графика даже на телефоне
       const frameRect = chartSvg.parentElement.getBoundingClientRect();
       const cursorPx = (pxX / W) * frameRect.width;
-      const tipW = chartTooltip.offsetWidth || 210;
+      const tipW = chartTooltip.offsetWidth || 180;
       const margin = 12;
       let leftPx = cursorPx + margin;
       if (leftPx + tipW > frameRect.width - 8) {
-        leftPx = Math.max(8, cursorPx - tipW - margin);
+        leftPx = cursorPx - tipW - margin;
       }
+      leftPx = Math.max(8, Math.min(leftPx, Math.max(8, frameRect.width - tipW - 8)));
       chartTooltip.style.left = `${leftPx}px`;
       chartTooltip.style.top = '10px';
     }
@@ -3219,7 +8098,6 @@
           result[tier.idx] = 0;
           return;
         }
-        // Последняя в порядке убывания маржи группа добирает остаток без потолка
         const effectiveCap = orderIdx === validSorted.length - 1 ? Infinity : tier.cap;
         const maxMargin = effectiveCap === Infinity ? Infinity : effectiveCap * spread;
 
@@ -3301,7 +8179,6 @@
         `;
       }).join('');
 
-      // Текстовые поля
       mixTiersList.querySelectorAll('input[type="text"]').forEach(el => {
         el.addEventListener('input', () => {
           const idx = parseInt(el.dataset.mixIdx, 10);
@@ -3334,7 +8211,6 @@
         });
       });
 
-      // Ползунки
       mixTiersList.querySelectorAll('input[type="range"]').forEach(rangeEl => {
         rangeEl.addEventListener('input', () => {
           const idx = parseInt(rangeEl.dataset.mixRangeIdx, 10);
@@ -3352,7 +8228,6 @@
         });
       });
 
-      // Кнопки «Докрутить / Уменьшить» для каждого вида сделки
       mixTiersList.querySelectorAll('.btn-adjust-tier').forEach(btn => {
         btn.addEventListener('click', () => {
           if (!lastMixContext) return;
@@ -3392,7 +8267,6 @@
      * Расчёт портфеля сделок, обновление вкладок с суммами маржи и кнопок «Докрутить / Уменьшить».
      */
     function renderOptimalDealMix({ totalFixed, neededGrossMargin, netFeeRetention }) {
-      // Показываем требуемую чистую маржу прямо на кнопках вкладок, чтобы разница была очевидна
       mixGoalBepBtn.textContent = `Для ТБ · ${formatShortMoney(totalFixed)}`;
       mixGoalTargetBtn.textContent = `Под цель · ${formatShortMoney(neededGrossMargin)}`;
 
@@ -3402,7 +8276,6 @@
 
       lastMixContext = { requiredMargin, netFeeRetention };
 
-      // Если включён автоподбор, автоматически пересчитываем обороты под текущие параметры
       if (mixAutoMode) {
         const autoTurnovers = computeAutoDealTurnovers(requiredMargin, netFeeRetention);
         dealTiers.forEach((tier, idx) => {
@@ -3411,7 +8284,6 @@
         syncMixTierInputsFromState();
       }
 
-      // Индикатор режима (автоподбор / ручной)
       mixModeBadge.textContent = mixAutoMode ? 'Автоподбор активен' : 'Ручные значения';
       mixModeBadge.classList.toggle('is-manual', !mixAutoMode);
 
@@ -3436,9 +8308,7 @@
       const totalMarginRub = parsedTiers.reduce((s, t) => s + t.marginRub, 0);
       const weightedFeeSum = parsedTiers.reduce((s, t) => s + t.turnover * t.feePct, 0);
       const avgFeePct = totalTurnover > 0 ? weightedFeeSum / totalTurnover : 0;
-      const avgSpreadPct = avgFeePct * netFeeRetention;
 
-      // Обновляем состояние кнопок «Докрутить / Уменьшить» у каждой группы сделок
       parsedTiers.forEach(tier => {
         const btn = document.getElementById(`mixAdjustBtn${tier.idx}`);
         if (!btn) return;
@@ -4656,7 +9526,6 @@
 
     vcModePctBtn.addEventListener('click', () => {
       if (vcUnitMode === 'pct') return;
-      // При переключении из ₽ в % аккуратно пересчитываем текущую долю
       const price = parseFormattedNumber(inputs.price.value, 2);
       const vcRub = parseFormattedNumber(inputs.variableCost.value, 2);
       if (!Number.isNaN(price) && !Number.isNaN(vcRub) && price > 0) {
